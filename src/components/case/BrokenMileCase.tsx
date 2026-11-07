@@ -719,6 +719,7 @@ function World3D() {
 
   return (
     <section className="mx-auto grid w-full max-w-[1200px] gap-10 px-6 pb-10 pt-[100px] lg:grid-cols-2 lg:px-0 lg:pt-[140px]">
+      <div data-index="3D world">
       <Reveal distance={22}>
         <p className="text-[13px] font-bold uppercase tracking-[1.56px]" style={{ ...BODY, color: RED }}>
           {WORLD_3D.label}
@@ -741,6 +742,8 @@ function World3D() {
           ))}
         </div>
       </Reveal>
+      </div>
+      <div data-index="Sound">
       <Reveal delay={0.08} distance={22}>
         <p className="text-[13px] font-bold uppercase tracking-[1.56px]" style={{ ...BODY, color: RED }}>
           {SOUND.label}
@@ -781,6 +784,7 @@ function World3D() {
           })}
         </motion.div>
       </Reveal>
+      </div>
     </section>
   );
 }
