@@ -1,12 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { CONTACT } from "@/data/lenses";
+
+const FooterAiOrb = dynamic(() => import("@/components/home/FooterAiOrb"), {
+  ssr: false,
+  loading: () => (
+    <div className="footer-ai-model" aria-hidden="true">
+      <Image src="/figma/hero/orb-ai-footer.png" alt="" width={200} height={200} />
+    </div>
+  ),
+});
 
 /** Footer — "Let's talk" (node 583:263). One footer for every page. */
 export default function Footer() {
-  const [orbLoaded, setOrbLoaded] = useState(false);
-
   return (
     <footer
       id="contact"
@@ -43,17 +51,7 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Board image asset: orb-ai — pupil looks toward the email. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/figma/hero/orb-ai-footer.png"
-        alt=""
-        aria-hidden
-        loading="lazy"
-        onLoad={() => setOrbLoaded(true)}
-        data-loaded={orbLoaded}
-        className="pointer-events-none absolute top-[33px] right-[132px] hidden size-[200px] object-cover lg:block"
-      />
+      <FooterAiOrb />
     </footer>
   );
 }

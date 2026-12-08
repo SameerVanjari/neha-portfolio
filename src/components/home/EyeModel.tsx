@@ -690,13 +690,9 @@ export default function EyeModel({
     const prev = prevRef.current;
     prevRef.current = object;
     if (turn.current) {
-      // Enter from a shallow orbit so the imported model turns into the
-      // anchored pose instead of simply popping through the dissolve.
-      turn.current.rotation.set(
-        0,
-        reduce ? 0 : -Math.PI * 0.52,
-        reduce ? 0 : Math.PI * 0.045,
-      );
+      // Enter in the picture plane: one full half-turn around Z, with no
+      // Y-axis orbit that would make the model travel toward screen center.
+      turn.current.rotation.set(0, 0, reduce ? 0 : Math.PI);
     }
     if (group && prev && prev !== object) {
       prev.userData.k = 1;
@@ -768,8 +764,8 @@ export default function EyeModel({
     setObjectProgress(object, 1 - ease);
     if (turn.current) {
       const turnRemaining = reduce ? 0 : 1 - ease;
-      turn.current.rotation.y = -Math.PI * 0.52 * turnRemaining;
-      turn.current.rotation.z = Math.PI * 0.045 * turnRemaining;
+      turn.current.rotation.y = 0;
+      turn.current.rotation.z = Math.PI * turnRemaining;
     }
     const base = (object.userData.baseScale as number) ?? 1;
     object.scale.setScalar(base * (0.93 + 0.07 * ease));

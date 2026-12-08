@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import StatementIconsScene from "@/components/home/StatementIconsScene";
+import Image from "next/image";
+import { useRef } from "react";
 import { useMotionPref } from "@/components/motion/reveal";
 
 const LINE_ONE = ["I", "design", "AI", "people", "can"] as const;
@@ -12,6 +13,67 @@ const WORD_SPRING = {
   visible: { opacity: 1, transform: "translateY(0em)", filter: "blur(0px)" },
 };
 
+function BeliefImage({
+  className,
+  src,
+  sizes,
+  reduce,
+}: {
+  className: string;
+  src: string;
+  sizes: string;
+  reduce: boolean;
+}) {
+  const imageRef = useRef<HTMLDivElement>(null);
+
+  const reset = () => {
+    const element = imageRef.current;
+    if (!element) return;
+    element.dataset.hovered = "false";
+    element.style.setProperty("--belief-x", "0px");
+    element.style.setProperty("--belief-y", "0px");
+    element.style.setProperty("--belief-rotate-x", "0deg");
+    element.style.setProperty("--belief-rotate-y", "0deg");
+  };
+
+  return (
+    <div
+      ref={imageRef}
+      className={`belief-image ${className}`}
+      data-hovered="false"
+      onPointerEnter={(event) => {
+        if (reduce || event.pointerType === "touch") return;
+        imageRef.current?.setAttribute("data-hovered", "true");
+      }}
+      onPointerMove={(event) => {
+        if (reduce || event.pointerType === "touch") return;
+        const element = imageRef.current;
+        if (!element) return;
+        const bounds = element.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+        element.style.setProperty("--belief-x", `${(x * 10).toFixed(2)}px`);
+        element.style.setProperty("--belief-y", `${(y * 8).toFixed(2)}px`);
+        element.style.setProperty("--belief-rotate-x", `${(y * -8).toFixed(2)}deg`);
+        element.style.setProperty("--belief-rotate-y", `${(x * 10).toFixed(2)}deg`);
+      }}
+      onPointerLeave={reset}
+    >
+      <Image src={src} alt="" fill sizes={sizes} />
+    </div>
+  );
+}
+
+function BeliefImages({ reduce }: { reduce: boolean }) {
+  return (
+    <div className="belief-images" aria-hidden="true">
+      <BeliefImage className="belief-image-compass" src="/figma/icons/belief-compass.png" sizes="170px" reduce={reduce} />
+      <BeliefImage className="belief-image-cube" src="/figma/icons/belief-cube.png" sizes="160px" reduce={reduce} />
+      <BeliefImage className="belief-image-bubble" src="/figma/icons/belief-bubble.png" sizes="150px" reduce={reduce} />
+    </div>
+  );
+}
+
 /** Belief band (node 583:462) — light, centred statement with glass icons. */
 export default function Statement() {
   const reduce = useMotionPref();
@@ -20,10 +82,9 @@ export default function Statement() {
     <section
       id="belief"
       aria-label="What I believe"
-      className="relative flex w-full flex-col items-center gap-[20px] overflow-hidden bg-[#eeebff] px-6 pb-[84px] pt-[64px] lg:pb-[130px] lg:pt-[110px]"
+      className="belief-section relative flex w-full flex-col items-center gap-[20px] overflow-hidden bg-[#eeebff] px-6 pb-[84px] pt-[64px] lg:pb-[130px] lg:pt-[110px]"
     >
-      {/* Glass icons — compass leans to the cursor, cube turns, bubble lifts. */}
-      <StatementIconsScene reduce={reduce} />
+      <BeliefImages reduce={reduce} />
 
       <p className="relative z-10 home-body text-[12px] font-semibold uppercase tracking-[2.16px] text-[#5b3fd9]">
         What I believe

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLoadStage } from "@/components/LoadStage";
 
-/** Homepage header — dark, in-flow (node 525:101). */
+/** Shared dark header — identical across the home and About routes. */
 export default function Header() {
   const { stage } = useLoadStage();
   return (
@@ -30,17 +30,25 @@ export default function Header() {
           Work
         </Link>
         <Link
-          href="/blog"
-          className="home-body text-[15px] text-[#f3f1ff] transition-opacity hover:opacity-60"
-        >
-          Writing
-        </Link>
-        <Link
           href="/about"
           className="home-body text-[15px] text-[#f3f1ff] transition-opacity hover:opacity-60"
         >
           About
         </Link>
+        <Link
+          href="/blog"
+          className="home-body text-[15px] text-[#f3f1ff] transition-opacity hover:opacity-60"
+        >
+          Writing
+        </Link>
+        <a
+          href="/resume.pdf"
+          target="_blank"
+          rel="noreferrer"
+          className="home-body text-[15px] text-[#f3f1ff] transition-opacity hover:opacity-60"
+        >
+          Resume
+        </a>
       </nav>
     </header>
   );

@@ -9,7 +9,10 @@ import HeroScene from "@/components/home/HeroScene";
 import { useLoadStage } from "@/components/LoadStage";
 import { useMotionPref } from "@/components/motion/reveal";
 const TRACK_COLORS = ["#d9a066", "#c9d3e6", "#7fb2ff", "#b49cff"];
-const INTRO_HOLD_SECONDS = 1.3;
+/** Let the first Product model settle before the automatic lens reel begins. */
+const INTRO_START_DELAY = 1.4;
+/** Keep each lens readable instead of skimming through the first-load reel. */
+const INTRO_HOLD_SECONDS = 2.4;
 /** Progress fill reads gold → … → the active lens colour, one stop per node passed. */
 function progressGradient(index: number): string {
   if (index <= 0) return "none";
@@ -36,6 +39,7 @@ export default function Hero({
   const shown = stage !== "loading";
   const eyeRef = useRef<HTMLDivElement>(null);
   const [, setSceneReady] = useState(false);
+  const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
   const [headlineEntryComplete, setHeadlineEntryComplete] = useState(false);
   const introTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -68,7 +72,8 @@ export default function Hero({
     // current headline transition to finish, then holds the settled lens long
     // enough to read before advancing.
     timeline
-      .call(() => onSelectRef.current("ux"), [], 0)
+      .to({}, { duration: INTRO_START_DELAY })
+      .call(() => onSelectRef.current("ux"))
       .addPause()
       .to({}, { duration: INTRO_HOLD_SECONDS })
       .call(() => onSelectRef.current("xr"))
@@ -90,7 +95,12 @@ export default function Hero({
 
     >
       {/* Full-hero WebGL: animated field + anchored interactive model. */}
-      <HeroScene lens={lens} anchorRef={eyeRef} onReady={setSceneReady} />
+      <HeroScene
+        lens={lens}
+        anchorRef={eyeRef}
+        onReady={setSceneReady}
+        onWebGLAvailable={setWebglAvailable}
+      />
       <div className="relative z-10 flex w-full min-w-0 flex-1 flex-col items-start gap-[20px]">
         <p
           data-shown={shown}
@@ -265,7 +275,7 @@ export default function Hero({
       />
       {/* Placeholder image + hover-tilt version, temporarily disabled while the
           supplied textured GLBs are being evaluated. */}
-      {false && (
+      {webglAvailable === false && (
         <div
           data-shown={shown}
           aria-hidden
