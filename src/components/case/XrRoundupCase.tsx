@@ -284,6 +284,7 @@ export default function XrRoundupCase() {
           </div>
         </div>
         <div data-index="Three constraints from the room">
+          <Eyebrow>Three constraints from the room</Eyebrow>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {CONSTRAINTS.map((item) => (
               <article key={item.title} className="rounded-[18px] bg-white px-6 pb-[26px] pt-6">

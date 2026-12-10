@@ -1,4 +1,5 @@
 import ProjectLightbox from "@/components/ProjectLightbox";
+import Footer from "@/components/home/Footer";
 
 /**
  * Wraps every `/projects` route. The lightbox it mounts is gated to detail
@@ -7,9 +8,12 @@ import ProjectLightbox from "@/components/ProjectLightbox";
  */
 export default function ProjectsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="projects-route">
       {children}
       <ProjectLightbox />
-    </>
+      <div className="projects-shared-footer">
+        <Footer />
+      </div>
+    </div>
   );
 }

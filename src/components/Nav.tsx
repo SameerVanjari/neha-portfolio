@@ -2,22 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMotionPref } from "@/components/motion/reveal";
 import type { Theme } from "@/data/themes";
 import { useLoadStage } from "@/components/LoadStage";
 import { getLenis } from "@/lib/lenis";
 import data from "@/data/portfolio.json";
-import { WordStagger } from "@/components/ui/word-stagger";
 
 const NAV_ITEMS = [
   { id: "work", label: "Work", href: "/projects" },
-  { id: "writing", label: "Writing", href: "/blog" },
   { id: "about", label: "About", href: "/about" },
-  /* The Resume is a document, not a page: it opens in a new tab so the site
-     keeps its place, and so Barba's click handler lets it through untouched. */
-  { id: "resume", label: "Resume (PDF)", href: "/resume.pdf", target: "_blank", rel: "noreferrer" },
+  { id: "writing", label: "Writing", href: "/blog" },
 ] as const;
 
 export default function Nav({
@@ -37,7 +32,6 @@ export default function Nav({
   const [open, setOpen] = useState(false);
   /** True while the reader is moving down the page — the bar is off-screen. */
   const [hidden, setHidden] = useState(false);
-  const pathname = usePathname();
   const reduce = useMotionPref();
   // Last thing to arrive: the header drops in once the hero copy has landed.
   const { stage } = useLoadStage();
@@ -95,7 +89,7 @@ export default function Nav({
         initial={{ transform: "translateY(-100%)" }}
         animate={{ transform: shown ? "translateY(0%)" : "translateY(-100%)" }}
         transition={{ duration: reduce ? 0.2 : 0.65, ease: [0.23, 1, 0.32, 1] }}
-        className={`${sticky ? "sticky" : "fixed"} inset-x-0 top-0 z-40 border-b border-[#DAD3C8] bg-[#F2EEE7]`}
+        className={`${sticky ? "sticky" : "fixed"} inset-x-0 top-0 z-40 border-b border-[#1c1a45] bg-[#0a0918]`}
       >
         <div className="mx-auto flex h-[85px] w-full max-w-[1200px] items-center justify-between px-6 lg:px-0">
           <Link
@@ -104,14 +98,14 @@ export default function Nav({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/profile/logo.png"
+              src="/figma/brand/logo.png"
               alt=""
               aria-hidden
               draggable={false}
-              className="h-[34px] w-[34px] rounded-[10px] object-cover transition-transform duration-200 ease-out group-hover:scale-[1.06]"
+              className="h-[32px] w-[44px] rounded-[6px] object-cover transition-transform duration-200 ease-out group-hover:scale-[1.06]"
             />
             <span
-              className="text-[17px] font-semibold tracking-[0.34px] text-[#17161B]"
+              className="text-[17px] font-semibold tracking-[0.34px] text-[#f3f1ff]"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Neha Mayacharya
@@ -123,42 +117,20 @@ export default function Nav({
               <Link
                 key={item.id}
                 href={item.href}
-                target={"target" in item ? item.target : undefined}
-                rel={"rel" in item ? item.rel : undefined}
-                className="text-[15px] font-normal text-[#17161B] transition-opacity hover:opacity-60"
-                style={{ fontFamily: "var(--font-body)" }}
+                className="text-[15px] font-normal text-[#f3f1ff] transition-opacity hover:opacity-60"
+                style={{ fontFamily: "var(--font-instrument)" }}
               >
                 {item.label}
               </Link>
             ))}
-            {pathname === "/" ? (
-              /* A plain hash link, deliberately: Lenis owns same-page anchors
-                 (see SmoothScroll `anchors`), so letting the anchor through
-                 keeps this CTA on the same smooth scroller as every other
-                 hash link instead of a second, competing handler. */
-              <a
-                href="#contact"
-                className="inline-flex h-[44px] items-center justify-center rounded-[999px] bg-[#17161B] px-[22px] text-[14px] font-medium text-[#F2EEE7] transition-[background-color,transform] duration-150 ease-out hover:bg-[#262330] motion-safe:active:scale-[0.97]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <WordStagger text="Contact" />
-              </a>
-            ) : (
-              <Link
-                href="/#contact"
-                className="inline-flex h-[44px] items-center justify-center rounded-[999px] bg-[#17161B] px-[22px] text-[14px] font-medium text-[#F2EEE7] transition-[background-color,transform] duration-150 ease-out hover:bg-[#262330] motion-safe:active:scale-[0.97]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <WordStagger text="Contact" />
-              </Link>
-            )}
+            <a href="/resume.pdf" target="_blank" rel="noreferrer" className="text-[15px] font-normal text-[#f3f1ff] transition-opacity hover:opacity-60" style={{ fontFamily: "var(--font-instrument)" }}>Resume</a>
           </nav>
 
           <button
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DAD3C8] text-[#17161B] md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1c1a45] text-[#f3f1ff] md:hidden"
           >
             <span aria-hidden className="relative block h-3.5 w-4">
               <span
@@ -185,23 +157,23 @@ export default function Nav({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0.15 : 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="fixed inset-0 z-50 flex flex-col bg-[#F2EEE7] md:hidden"
+            className="fixed inset-0 z-50 flex flex-col bg-[#0a0918] md:hidden"
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
           >
-            <div className="flex h-[85px] items-center justify-between border-b border-[#DAD3C8] px-6">
+            <div className="flex h-[85px] items-center justify-between border-b border-[#1c1a45] px-6">
               <span className="flex items-center gap-[10px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/profile/logo.png"
+                  src="/figma/brand/logo.png"
                   alt=""
                   aria-hidden
                   draggable={false}
-                  className="h-[34px] w-[34px] rounded-[10px] object-cover"
+                  className="h-[32px] w-[44px] rounded-[6px] object-cover"
                 />
                 <span
-                  className="text-[17px] font-semibold tracking-[0.34px] text-[#17161B]"
+                  className="text-[17px] font-semibold tracking-[0.34px] text-[#f3f1ff]"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   Neha Mayacharya
@@ -210,7 +182,7 @@ export default function Nav({
               <button
                 aria-label="Close menu"
                 onClick={() => setOpen(false)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DAD3C8] text-[#17161B]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1c1a45] text-[#f3f1ff]"
               >
                 <span aria-hidden className="text-[18px] leading-none">×</span>
               </button>
@@ -227,17 +199,15 @@ export default function Nav({
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      target={"target" in item ? item.target : undefined}
-                      rel={"rel" in item ? item.rel : undefined}
-                      className="flex items-baseline justify-between border-b border-[#DAD3C8] py-5"
+                      className="flex items-baseline justify-between border-b border-[#1c1a45] py-5"
                     >
                       <span
-                        className="text-[28px] font-semibold tracking-[-0.02em] text-[#17161B]"
+                        className="text-[28px] font-semibold tracking-[-0.02em] text-[#f3f1ff]"
                         style={{ fontFamily: "var(--font-display)" }}
                       >
                         {item.label}
                       </span>
-                      <span className="text-[15px] text-[#5C5750]">→</span>
+                      <span className="text-[15px] text-[#8e8bb3]">→</span>
                     </Link>
                   </motion.div>
                 ))}
@@ -246,8 +216,8 @@ export default function Nav({
               <div className="mt-10 flex flex-wrap gap-3">
                 <a
                   href={`mailto:${data.profile.email}`}
-                  className="rounded-[999px] bg-[#17161B] px-6 py-3 text-[14px] font-medium text-[#F2EEE7]"
-                  style={{ fontFamily: "var(--font-body)" }}
+                  className="rounded-[999px] bg-[#f3f1ff] px-6 py-3 text-[14px] font-medium text-[#0a0918]"
+                  style={{ fontFamily: "var(--font-instrument)" }}
                 >
                   {data.profile.email}
                 </a>
