@@ -273,6 +273,7 @@ function PhotoStrip() {
 function FilmstripCanvas({ reduce }: { reduce: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [visible, setVisible] = useState(false);
   const pausedRef = useRef(false);
   const speedControlRef = useRef<(speed: number) => void>(() => undefined);
 
@@ -293,7 +294,18 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "240px" },
+    );
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !visible) return;
     const context = canvas.getContext("2d");
     if (!context) return;
     const images = GALLERY_IMAGES.map((item) => {
@@ -304,10 +316,6 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
     let raf = 0;
     let frame = 0;
     let autoOffset = 0;
-    let pointerOffset = 0;
-    let targetPointerOffset = 0;
-    let targetTilt = 0;
-    let tilt = 0;
     let speed = reduce ? 0 : 1.2;
     let targetSpeed = reduce ? 0 : 1.2;
     const hitTargets: Array<{ index: number; x: number; y: number; radius: number }> = [];
@@ -326,19 +334,10 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
     observer.observe(canvas);
     resize();
 
-    const onMove = (event: PointerEvent) => {
-      if (reduce) return;
-      const rect = canvas.getBoundingClientRect();
-      const normalized = (event.clientX - rect.left) / rect.width - 0.5;
-      targetPointerOffset = normalized * 180;
-      targetTilt = normalized * 0.06;
-    };
     const onEnter = () => {
       if (!reduce && !pausedRef.current) targetSpeed = 0.6;
     };
     const reset = () => {
-      targetPointerOffset = 0;
-      targetTilt = 0;
       if (!reduce && !pausedRef.current) targetSpeed = 1.2;
     };
     const onClick = (event: MouseEvent) => {
@@ -353,7 +352,6 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
         setSelectedIndex(target.index);
       }
     };
-    canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerenter", onEnter);
     canvas.addEventListener("pointerleave", reset);
     canvas.addEventListener("click", onClick);
@@ -364,13 +362,13 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
       const height = rect.height;
       context.clearRect(0, 0, width, height);
       const cardWidth = Math.min(290, width * 0.28);
-      const cardHeight = cardWidth * 0.7;
+      const imageHeight = cardWidth * 0.7;
+      const captionHeight = 42;
+      const cardHeight = imageHeight + captionHeight;
       const spacing = cardWidth * 0.72;
       const cycle = images.length * spacing;
       speed += (targetSpeed - speed) * (reduce ? 1 : 0.08);
       if (!reduce) autoOffset = (autoOffset + speed) % cycle;
-      pointerOffset += (targetPointerOffset - pointerOffset) * (reduce ? 1 : 0.075);
-      tilt += (targetTilt - tilt) * (reduce ? 1 : 0.075);
       const time = reduce ? 0 : frame * 0.012;
       const center = (images.length - 1) / 2;
       hitTargets.length = 0;
@@ -378,7 +376,7 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
       images.forEach((image, index) => {
         const relative = index - center;
         if (!image.complete) return;
-        const baseX = width / 2 + relative * spacing + autoOffset + pointerOffset;
+        const baseX = width / 2 + relative * spacing + autoOffset;
         for (let copy = -2; copy <= 2; copy += 1) {
           const lane = relative + copy * images.length;
           const x = baseX + copy * cycle;
@@ -386,7 +384,7 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
           const wave = Math.sin(lane * 0.72 + time) * Math.min(56, height * 0.12);
           const depth = Math.cos(lane * 0.48 + time) * 0.12;
           const scale = 1 - Math.min(Math.abs(lane) * 0.055, 0.28);
-          const rotation = lane * -0.035 + Math.cos(lane * 0.5 + time) * 0.035 + tilt;
+          const rotation = lane * -0.035 + Math.cos(lane * 0.5 + time) * 0.035;
           const y = height / 2 + wave;
           context.save();
           context.translate(x, y);
@@ -398,7 +396,15 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
           context.fillStyle = "#f4f0e7";
           context.fillRect(-cardWidth / 2 - 8, -cardHeight / 2 - 8, cardWidth + 16, cardHeight + 16);
           context.shadowColor = "transparent";
-          context.drawImage(image, -cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight);
+          context.drawImage(image, -cardWidth / 2, -cardHeight / 2, cardWidth, imageHeight);
+          context.textAlign = "center";
+          context.textBaseline = "alphabetic";
+          context.fillStyle = "#6f5c46";
+          context.font = "600 9px 'Instrument Sans', sans-serif";
+          context.fillText(GALLERY_IMAGES[index].event.toUpperCase(), 0, -cardHeight / 2 + imageHeight + 17, cardWidth - 18);
+          context.fillStyle = "#30291f";
+          context.font = "italic 15px Newsreader, serif";
+          context.fillText(GALLERY_IMAGES[index].caption, 0, -cardHeight / 2 + imageHeight + 34, cardWidth - 18);
           context.restore();
           hitTargets.push({ index, x, y, radius: Math.max(cardWidth, cardHeight) * scale * 0.58 });
         }
@@ -412,12 +418,11 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
       cancelAnimationFrame(raf);
       observer.disconnect();
       speedControlRef.current = () => undefined;
-      canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerenter", onEnter);
       canvas.removeEventListener("pointerleave", reset);
       canvas.removeEventListener("click", onClick);
     };
-  }, [reduce]);
+  }, [reduce, visible]);
 
   const selectedImage = selectedIndex === null ? null : GALLERY_IMAGES[selectedIndex];
 

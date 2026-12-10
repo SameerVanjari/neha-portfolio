@@ -14,19 +14,6 @@ import { useMotionPref } from "@/components/motion/reveal";
  * glossy prismatic / particle cloud.
  */
 
-const MODEL_PATHS = [
-  "/models/bronze-sphere-dust.glb",
-  "/models/wireframe-logo-ux-option-2.glb",
-  "/models/wireframe-logo-ux.glb",
-  "/models/ai-cosmic-sphere.glb",
-  "/models/bronze-sphere.glb",
-  "/models/xr-logo-1.glb",
-  "/models/logo-ai-texture.glb",
-  "/models/logo-wireframe-texture.glb",
-  "/models/xr-logo-texture.glb",
-] as const;
-for (const model of MODEL_PATHS) useGLTF.preload(model);
-
 // Product currently uses the material authored inside bronze-sphere-dust.glb.
 // Flip this only if we decide the procedural wood fallback looks better.
 const USE_PROCEDURAL_PRODUCT_MATERIAL = false;

@@ -55,6 +55,20 @@ export const metadata: Metadata = {
     "Neha Mayacharya, AI experience, XR, UX, and product designer. Available 2026 · STEM OPT. Work for TD Bank, Harvard MedTech, IFSG, and more.",
 };
 
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Neha Mayacharya",
+  jobTitle: "AI Experience and Product Designer",
+  description:
+    "Designer working across AI experience design, UX research, product systems, spatial computing, and immersive experiences.",
+  knowsAbout: ["Artificial intelligence", "UX design", "Product design", "Spatial computing", "XR", "Conversational design"],
+  sameAs: [
+    "https://linkedin.com/in/neha-mayacharya",
+    "https://behance.net/nehamayacharya",
+  ],
+};
+
 import BarbaProvider from "@/components/BarbaProvider";
 import SmoothScroll from "@/components/SmoothScroll";
 import Loader from "@/components/Loader";
@@ -69,6 +83,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${hankenDisplay.variable} ${hankenBody.variable} ${newsreader.variable} ${bricolage.variable} ${instrument.variable} antialiased`}
     >
       <body className="bg-[#F2EEE7] text-[#17161B]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <PerceptionProvider>
           <LoadStageProvider>
             <MotionPrefs>

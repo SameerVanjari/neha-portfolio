@@ -1,6 +1,4 @@
 import Link from "next/link";
-import Nav from "@/components/Nav";
-import { ProjectRuler } from "@/components/ProjectRuler";
 import { Reveal } from "@/components/motion/reveal";
 
 /**
@@ -181,23 +179,161 @@ function Eyebrow({ children, light = false }: { children: string; light?: boolea
   );
 }
 
+function XrNav() {
+  return (
+    <header className="relative z-20 border-b border-[#e7ddd4] bg-[#f6f1ec]">
+      <div className={`${CONTENT} ${GUTTER} flex h-[68px] items-center justify-between`}>
+        <Link href="/" className="text-[16px] font-semibold leading-[1.5] text-[#1e1419]" style={BODY}>
+          Neha Mayacharya
+        </Link>
+        <nav aria-label="Primary" className="flex items-center gap-[30px] text-[14px] text-[#1e1419]" style={BODY}>
+          <Link href="/projects" className="border-b-[1.5px] border-[#1e1419] pb-[3px]">
+            Work
+          </Link>
+          <Link href="/about" className="transition-opacity hover:opacity-60">About</Link>
+          <a href="/resume.pdf" target="_blank" rel="noreferrer" className="transition-opacity hover:opacity-60">
+            Résumé (PDF)
+          </a>
+          <a href="#contact" className="rounded-full bg-[#1e1419] px-5 py-2.5 font-semibold text-white transition-colors hover:bg-[#35282e]">
+            Contact
+          </a>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+type PhoneVariant = "start" | "witch" | "skelly" | "haunted" | "bat" | "blocked" | "saved";
+
+const PHONE_VARIANTS: Array<{ id: PhoneVariant; title: string; note: string }> = [
+  { id: "start", title: "Start", note: "Camera or selfie, one tap" },
+  { id: "witch", title: "Witch Hat", note: "Logo tiles become the picker" },
+  { id: "skelly", title: "Skelly", note: "Paint follows jaw, brows and lips" },
+  { id: "haunted", title: "Haunted", note: "The world changes around you" },
+  { id: "bat", title: "Bat Blast", note: "Hint names both gestures" },
+  { id: "blocked", title: "Camera blocked", note: "Fallback stays inside the booth" },
+  { id: "saved", title: "Saved photo", note: "Framed and ready to share" },
+];
+
+function NcXrMark() {
+  return (
+    <span className="xr-phone__mark" aria-hidden>
+      <span>N</span><span>C</span><span>X</span><span>R</span>
+    </span>
+  );
+}
+
+function PhoneMockup({
+  variant,
+  flow = false,
+}: {
+  variant: PhoneVariant;
+  flow?: boolean;
+}) {
+  const isStart = variant === "start";
+  const isBlocked = variant === "blocked";
+  const isSaved = variant === "saved";
+  const art =
+    variant === "witch" || isSaved
+      ? ["person.svg", "face.svg", "cheeks.svg", "stars.svg", "hat.svg"]
+      : variant === "skelly"
+        ? ["person.svg", "face.svg", "skelly.svg"]
+        : variant === "haunted"
+          ? ["person.svg", "face.svg", "haunt-ghost.svg", "haunt-ghost-2.svg", "fog.svg", "haunt-moon.svg"]
+          : variant === "bat"
+            ? ["person.svg", "face.svg", "headband.svg", "boo.svg", "bat.svg"]
+            : ["start-ghost.svg", "start-moon.svg", "start-jack.svg", "start-jack-sm.svg"];
+
+  return (
+    <div className={`xr-phone ${flow ? "xr-phone--flow" : ""} xr-phone--${variant}`} aria-label={`${variant} app screen`}>
+      {isSaved && <p className="xr-phone__saved-title">Spooky!</p>}
+      <div className="xr-phone__header">
+        <div className="flex items-center gap-1.5">
+          <NcXrMark />
+          <span>
+            <strong>Halloween Lab</strong>
+            <small>XR ROUNDUP · OCT 28</small>
+          </span>
+        </div>
+        <span className="xr-phone__toggle">Event frame <i /></span>
+      </div>
+      <div className="xr-phone__stage">
+        {isBlocked ? (
+          <div className="xr-phone__blocked">
+            <img src="/case/xr-roundup/hifi/camera-off.svg" alt="" />
+            <strong>Live camera isn’t available here</strong>
+            <span>Take a selfie or choose a photo to keep going.</span>
+            <button type="button">Take a selfie</button>
+            <button type="button">Choose a photo</button>
+          </div>
+        ) : isStart ? (
+          <div className="xr-phone__intro">
+            <strong>Strike a spooky pose</strong>
+            <span>Four Halloween filters for XR Roundup. Snap one, save it, share it.</span>
+            <button type="button">Start camera</button>
+            <button type="button">Take a selfie</button>
+          </div>
+        ) : (
+          art.map((asset, index) => (
+            <img
+              key={asset}
+              src={`/case/xr-roundup/hifi/${asset}`}
+              alt=""
+              className={`xr-phone__art xr-phone__art--${index}`}
+            />
+          ))
+        )}
+        {!isStart && !isBlocked && <span className="xr-phone__live">● Live</span>}
+        {!isStart && !isBlocked && (
+          <div className="xr-phone__event-frame">
+            <NcXrMark />
+            <span><b>XR <em>Roundup</em></b><small>WED OCT 28, 2026 · PROTAGONIST BREWERY</small></span>
+            <img src="/case/xr-roundup/hifi/frame-pumpkin.svg" alt="" />
+          </div>
+        )}
+      </div>
+      <div className="xr-phone__picker">
+        {[
+          ["icon-witch.svg", "Witch Hat", "witch"],
+          ["icon-skelly.svg", "Skelly", "skelly"],
+          ["icon-haunted.svg", "Haunted", "haunted"],
+          ["icon-bat.svg", "Bat Blast", "bat"],
+        ].map(([icon, label, id]) => (
+          <span key={label} className={variant === id ? "is-active" : ""}>
+            <img src={`/case/xr-roundup/hifi/${icon}`} alt="" />
+            <small>{label}</small>
+          </span>
+        ))}
+      </div>
+      <p className="xr-phone__hint">
+        {isBlocked ? "Filters apply to the still photo." : isStart ? "Pick a filter once the camera is on." : "A floppy witch hat, rosy cheeks and orbiting stars."}
+      </p>
+      <div className="xr-phone__controls">
+        <button type="button">New photo</button>
+        <button type="button" className="xr-phone__shutter"><img src="/case/xr-roundup/hifi/pumpkin.svg" alt="" /></button>
+        <button type="button">Live camera</button>
+      </div>
+      <span className="xr-phone__home-indicator" />
+    </div>
+  );
+}
+
 export default function XrRoundupCase() {
   return (
     <main style={{ background: PAPER, color: "#1e1419" }}>
-      <ProjectRuler />
-      <Nav sticky />
+      <XrNav />
 
       <section className="relative overflow-hidden" style={{ background: NAVY }}>
         <img
-          src="/case/xr-roundup/glow.svg"
+          src="/case/xr-roundup/glow-figma.svg"
           alt=""
           aria-hidden
           width={620}
           height={620}
-          className="pointer-events-none absolute right-[-80px] top-[40px] hidden lg:block"
+          className="pointer-events-none absolute left-[calc(50%+64px)] top-[62px] hidden md:block"
         />
-        <div className={`${CONTENT} ${GUTTER} grid items-center gap-10 py-16 lg:grid-cols-[minmax(0,560px)_1fr] lg:py-[110px]`}>
-          <div className="flex flex-col gap-9">
+        <div className={`${CONTENT} ${GUTTER} relative min-h-0 py-16 lg:min-h-[731px] lg:py-0`}>
+          <div className="relative z-10 flex max-w-[560px] flex-col gap-9 lg:absolute lg:left-[202px] lg:top-[110px]">
             <div className="flex flex-col gap-[18px]">
               <p className="text-[13px] font-semibold leading-[1.5]" style={{ ...BODY, color: EYEBROW }}>
                 XR Roundup · NC XR × AWE Nite · WebAR photo booth
@@ -229,13 +365,13 @@ export default function XrRoundupCase() {
               className="inline-flex h-[46px] w-fit items-center rounded-full bg-[#f6f2f0] px-[22px] text-[15px] font-semibold text-[#1e1419]"
               style={BODY}
             >
-              Try the app
+              Play Video
             </a>
           </div>
           <img
-            src="/case/xr-roundup/hero.png"
+            src="/case/xr-roundup/hero-figma.png"
             alt="Two phones showing the Halloween Lab loading screen and the live Bat Blast filter"
-            className="w-full max-w-[780px] justify-self-end object-contain"
+            className="relative z-10 mt-12 w-full object-fill lg:absolute lg:right-[52px] lg:top-[60px] lg:mt-0 lg:h-[625px] lg:w-[588px]"
           />
         </div>
       </section>
@@ -314,15 +450,17 @@ export default function XrRoundupCase() {
         </div>
 
         <div className="mt-10 rounded-[24px] bg-white p-6 md:p-8">
-          <p className="mx-auto max-w-[298px] text-center text-[22px] font-semibold leading-[1.25]" style={DISPLAY}>
-            How can everyone at the meetup try AR in under a minute?
-          </p>
-          <p className="mt-1 text-center text-[11px] font-bold uppercase tracking-[0.08em] text-[#c2410c]" style={BODY}>
-            The question everything hangs off
-          </p>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {BRANCHES.map((branch) => (
-              <article key={branch.n} className="rounded-[16px] bg-[#f6f1ec] p-4">
+          <div className="xr-idea-map">
+            <div className="xr-idea-core">
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#c2410c]" style={BODY}>
+                The question everything hangs off
+              </p>
+              <p className="mt-3 text-[22px] font-semibold leading-[1.2] text-white" style={DISPLAY}>
+                How can everyone at the meetup try AR in under a minute?
+              </p>
+            </div>
+            {BRANCHES.map((branch, index) => (
+              <article key={branch.n} className={`xr-idea-branch xr-idea-branch--${index + 1}`}>
                 <p className="text-[13px] font-semibold" style={BODY}>
                   <span className="mr-2 text-[#c2410c]">{branch.n}</span>
                   {branch.title}
@@ -447,24 +585,56 @@ export default function XrRoundupCase() {
         <p className="mt-6 max-w-[760px] text-[16px] leading-[1.55]" style={BODY}>
           The live camera is blocked in some places a QR scan or shared link can land: in-app browsers, embedded previews, or a permission someone tapped away. Instead of an error screen, the booth falls back to a still photo. Guests take a selfie or pick one from their gallery, and the same four filters, frame and save flow apply.
         </p>
-        <ol className="mt-8 grid gap-3 md:grid-cols-4">
-          {[
-            ["Scan the QR code", "ncxr-halloween.netlify.app"],
-            ["Start", "Camera or selfie"],
-            ["Live camera", "Pick a filter, snap"],
-            ["Save & share", "Framed photo"],
-          ].map(([title, note], i) => (
-            <li key={title} className="rounded-[16px] bg-white px-5 py-4">
-              <p className="text-[11px] font-bold text-[#c2410c]" style={BODY}>0{i + 1}</p>
-              <p className="mt-1 text-[16px] font-semibold" style={DISPLAY}>{title}</p>
-              <p className="mt-1 text-[13px] text-[#6a5a62]" style={BODY}>{note}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-4 max-w-[640px] text-[14px] leading-[1.45] text-[#6a5a62]" style={BODY}>
-          If the camera is blocked, Start routes to a selfie or a photo from the gallery instead of an error, then rejoins the same four filters, event frame, and Save & share screen.
-        </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="mt-7 rounded-[16px] bg-white px-6 py-8 md:px-9">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-8 lg:flex-nowrap">
+            <div className="flex w-[176px] flex-col items-center gap-1.5">
+              <div className="rounded-[12px] border-2 border-[#1e1419] bg-white p-3.5">
+                <img src="/case/xr-roundup/hifi/qr.svg" alt="QR code for ncxr-halloween.netlify.app" className="size-36" />
+              </div>
+              <strong className="text-center text-[12px]" style={BODY}>Scan the QR code</strong>
+              <span className="text-center text-[11px] text-[#6a5a62]" style={BODY}>ncxr-halloween.netlify.app</span>
+            </div>
+            <span className="pb-10 text-[30px] text-[#c2410c]" aria-hidden>→</span>
+            <div className="flex w-[170px] flex-col items-center gap-1.5">
+              <PhoneMockup variant="start" flow />
+              <strong className="text-center text-[12px]" style={BODY}>Start</strong>
+              <span className="text-center text-[11px] text-[#6a5a62]" style={BODY}>Camera or selfie</span>
+            </div>
+            <span className="pb-10 text-[30px] text-[#c2410c]" aria-hidden>→</span>
+            <div className="flex w-[170px] flex-col items-center gap-1.5">
+              <PhoneMockup variant="witch" flow />
+              <strong className="text-center text-[12px]" style={BODY}>Live camera</strong>
+              <span className="text-center text-[11px] text-[#6a5a62]" style={BODY}>Pick a filter, snap</span>
+            </div>
+            <span className="pb-10 text-[30px] text-[#c2410c]" aria-hidden>→</span>
+            <div className="flex w-[170px] flex-col items-center gap-1.5">
+              <PhoneMockup variant="saved" flow />
+              <strong className="text-center text-[12px]" style={BODY}>Save &amp; share</strong>
+              <span className="text-center text-[11px] text-[#6a5a62]" style={BODY}>Framed photo</span>
+            </div>
+          </div>
+          <div className="my-7 border-t border-[#e2d7cf]" />
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-8 lg:flex-nowrap">
+            <div className="w-[200px]">
+              <Eyebrow>THE EXCEPTION</Eyebrow>
+              <p className="mt-2 text-[14px] leading-[1.35]" style={BODY}>
+                If the camera is blocked (in-app browser, embedded preview, permission denied), Start routes here instead of to an error.
+              </p>
+            </div>
+            <span className="pb-10 text-[30px] text-[#c2410c]" aria-hidden>→</span>
+            <div className="flex w-[170px] flex-col items-center gap-1.5">
+              <PhoneMockup variant="blocked" flow />
+              <strong className="text-center text-[12px]" style={BODY}>Selfie or gallery</strong>
+              <span className="text-center text-[11px] text-[#6a5a62]" style={BODY}>Filters apply to the still photo</span>
+            </div>
+            <span className="pb-10 text-[30px] text-[#c2410c]" aria-hidden>→</span>
+            <div className="w-[216px] rounded-[12px] bg-[#ffeadb] px-[18px] py-4">
+              <strong className="text-[14px]" style={BODY}>Rejoins the happy path</strong>
+              <p className="mt-1.5 text-[13px] leading-[1.35]" style={BODY}>Same four filters, same event frame, same Save &amp; share screen.</p>
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
           {FALLBACKS.map((item) => (
             <article key={item.title} className="rounded-[18px] bg-white px-6 py-6">
               <h3 className="text-[15px] font-semibold" style={DISPLAY}>{item.title}</h3>
@@ -479,6 +649,33 @@ export default function XrRoundupCase() {
         <h2 className="mt-3 max-w-[640px] text-[clamp(32px,4vw,42px)] font-semibold leading-[1.1]" style={DISPLAY}>
           The NCXR logo became the interface.
         </h2>
+        <p className="mt-10 text-[11px] font-bold uppercase tracking-[0.08em] text-[#c2410c]" style={BODY}>
+          High-fidelity wireframes
+        </p>
+        <div className="mt-4 rounded-[16px] bg-white p-6 md:p-8">
+          <div className="mx-auto grid max-w-[880px] grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-9">
+            {PHONE_VARIANTS.slice(0, 4).map((phone) => (
+              <figure key={phone.id} className="flex min-w-0 flex-col items-center">
+                <PhoneMockup variant={phone.id} />
+                <figcaption className="mt-1.5 text-center">
+                  <p className="text-[12px] font-semibold" style={BODY}>{phone.title}</p>
+                  <p className="mt-1 text-[11px] leading-[1.25] text-[#6a5a62]" style={BODY}>{phone.note}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="mx-auto mt-8 grid max-w-[650px] grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-x-9">
+            {PHONE_VARIANTS.slice(4).map((phone) => (
+              <figure key={phone.id} className="flex min-w-0 flex-col items-center">
+                <PhoneMockup variant={phone.id} />
+                <figcaption className="mt-1.5 text-center">
+                  <p className="text-[12px] font-semibold" style={BODY}>{phone.title}</p>
+                  <p className="mt-1 text-[11px] leading-[1.25] text-[#6a5a62]" style={BODY}>{phone.note}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
         <p className="mt-10 text-[11px] font-bold uppercase tracking-[0.08em] text-[#c2410c]" style={BODY}>
           Built screens
         </p>
