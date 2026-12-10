@@ -13,7 +13,7 @@ export default function About({ lens }: { lens: HomeLens }) {
       className="flex flex-col items-center gap-[40px] px-6 pb-[72px] pt-[64px] lg:flex-row lg:items-start lg:gap-[64px] lg:px-[132px] lg:pb-[72px] lg:pt-[96px]"
     >
       <Reveal className="relative h-[480px] w-full max-w-[400px] shrink-0 overflow-hidden rounded-[24px]">
-        <LensPortrait lensId={lens.id} />
+          <LensPortrait key={lens.id} lensId={lens.id} />
       </Reveal>
 
       <div className="flex w-full flex-1 flex-col gap-[22px]">

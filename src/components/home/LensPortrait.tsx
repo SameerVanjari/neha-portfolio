@@ -90,7 +90,9 @@ export default function LensPortrait({ lensId }: { lensId: HomeLensId }) {
   const reduceRef = useRef(false);
   const reduce = useMotionPref();
   const [painted, setPainted] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [index, setIndex] = useState(() => Math.max(0, LENS_ORDER.indexOf(lensId)));
+  const initialIndex = useRef(index);
   const shot = LENSES[LENS_ORDER[index]];
 
   useEffect(() => {
@@ -98,9 +100,20 @@ export default function LensPortrait({ lensId }: { lensId: HomeLensId }) {
   }, [reduce]);
 
   useEffect(() => {
+    const frame = canvasRef.current?.parentElement;
+    if (!frame || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "240px" },
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
-    if (!canvas || !parent) return;
+    if (!canvas || !parent || !visible) return;
 
     const gl = canvas.getContext("webgl2", {
       alpha: false,
@@ -252,7 +265,7 @@ export default function LensPortrait({ lensId }: { lensId: HomeLensId }) {
     goRef.current = go;
     const observer = new ResizeObserver(resize);
     observer.observe(parent);
-    for (const id of LENS_ORDER) void load(LENSES[id].portrait).catch(() => undefined);
+    void load(LENSES[LENS_ORDER[initialIndex.current]].portrait).catch(() => undefined);
 
     return () => {
       disposed = true;
@@ -266,12 +279,7 @@ export default function LensPortrait({ lensId }: { lensId: HomeLensId }) {
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, []);
-
-  useEffect(() => {
-    const next = LENS_ORDER.indexOf(lensId);
-    if (next >= 0) setIndex(next);
-  }, [lensId]);
+  }, [visible]);
 
   useEffect(() => {
     goRef.current(shot.portrait, shot.accent);

@@ -273,6 +273,7 @@ function PhotoStrip() {
 function FilmstripCanvas({ reduce }: { reduce: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [visible, setVisible] = useState(false);
   const pausedRef = useRef(false);
   const speedControlRef = useRef<(speed: number) => void>(() => undefined);
 
@@ -293,7 +294,18 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "240px" },
+    );
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !visible) return;
     const context = canvas.getContext("2d");
     if (!context) return;
     const images = GALLERY_IMAGES.map((item) => {
@@ -410,7 +422,7 @@ function FilmstripCanvas({ reduce }: { reduce: boolean }) {
       canvas.removeEventListener("pointerleave", reset);
       canvas.removeEventListener("click", onClick);
     };
-  }, [reduce]);
+  }, [reduce, visible]);
 
   const selectedImage = selectedIndex === null ? null : GALLERY_IMAGES[selectedIndex];
 
