@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk, Newsreader, Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 // Design system (from Website Wireframes — Landing Desktop 1440).
@@ -12,41 +12,43 @@ import "./globals.css";
 // --font-bricolage / --font-instrument so the home theme can opt in without
 // restyling the rest of the site.
 
-const hankenDisplay = Hanken_Grotesk({
+const hankenDisplay = localFont({
+  src: "./fonts/hanken-grotesk-latin.woff2",
   variable: "--font-display",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
 });
 
-const hankenBody = Hanken_Grotesk({
+const hankenBody = localFont({
+  src: "./fonts/hanken-grotesk-latin.woff2",
   variable: "--font-body",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
 });
 
-const bricolage = Bricolage_Grotesque({
+const bricolage = localFont({
+  src: "./fonts/bricolage-grotesque-latin.woff2",
   variable: "--font-bricolage",
-  subsets: ["latin"],
   display: "swap",
-  axes: ["opsz", "wdth"],
+  weight: "200 800",
 });
 
-const instrument = Instrument_Sans({
+const instrument = localFont({
+  src: [
+    { path: "./fonts/instrument-sans-latin.woff2", style: "normal", weight: "400 700" },
+    { path: "./fonts/instrument-sans-latin-italic.woff2", style: "italic", weight: "400 700" },
+  ],
   variable: "--font-instrument",
-  subsets: ["latin"],
   display: "swap",
-  style: ["normal", "italic"],
-  axes: ["wdth"],
 });
 
-const newsreader = Newsreader({
+const newsreader = localFont({
+  src: [
+    { path: "./fonts/newsreader-latin.woff2", style: "normal", weight: "400 500" },
+    { path: "./fonts/newsreader-latin-italic.woff2", style: "italic", weight: "400 500" },
+  ],
   variable: "--font-serif",
-  subsets: ["latin"],
   display: "swap",
-  style: ["normal", "italic"],
-  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
