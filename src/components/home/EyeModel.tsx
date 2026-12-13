@@ -204,74 +204,6 @@ function makeShellWebMaterial(
   return mat;
 }
 
-/* ---- xr iridescent glass ------------------------------------------------ */
-
-/**
- * The XR treatment is a solid glass-like surface: aqua and deep cobalt through
- * the body, with pale gold and pink iridescence on the turning rim.
- */
-const IRIDESCENT_FRAG = /* glsl */ `
-${DISSOLVE_FRAG_DEFS}
-uniform vec3 uGlow;
-uniform vec3 uStopA;
-uniform vec3 uStopB;
-uniform vec3 uStopC;
-uniform vec3 uStopD;
-varying vec3 vViewNormal;
-varying vec3 vViewPos;
-
-void main() {
-  vec3 n = normalize(vViewNormal);
-  vec3 v = normalize(-vViewPos);
-  if (!gl_FrontFacing) n = -n;
-  float facing = abs(dot(n, v));
-  float rim = pow(1.0 - facing, 2.15);
-
-  float t = atan(n.y, n.x) / 6.28318 + 0.5;
-  vec3 g = t < 0.25 ? mix(uStopA, uStopB, t * 4.0)
-         : t < 0.5  ? mix(uStopB, uStopC, t * 4.0 - 1.0)
-         : t < 0.75 ? mix(uStopC, uStopD, t * 4.0 - 2.0)
-                    : mix(uStopD, uStopA, t * 4.0 - 3.0);
-
-  float pearl = smoothstep(0.22, 0.82, 1.0 - facing);
-  float alpha = 0.96 + 0.04 * rim;
-  vec3 body = mix(vec3(0.012, 0.025, 0.09), uGlow, 0.42 + 0.22 * pearl);
-  vec3 col = mix(body, g, smoothstep(0.06, 0.88, rim));
-  col = mix(col, vec3(0.52, 0.76, 1.0), 0.12 + 0.1 * pearl);
-  col += g * pow(rim, 2.15) * 0.95;
-  vec3 key = normalize(vec3(0.18, 0.8, 0.92));
-  vec3 h = normalize(key + v);
-  float spec = pow(max(dot(n, h), 0.0), 34.0);
-  col += mix(vec3(0.82, 0.96, 1.0), g, 0.35) * spec * 1.5;
-  col += vec3(0.78, 0.84, 1.0) * pow(max(dot(n, normalize(vec3(-0.55, 0.35, 0.75))), 0.0), 24.0) * 0.34;
-  gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
-${DISSOLVE_FRAG_BODY}
-}
-`;
-
-function makeIridescentMaterial(accent = "#7fb2ff"): THREE.ShaderMaterial {
-  const uniforms = {
-    uGlow: { value: new THREE.Color("#7d86ff") },
-    uStopA: { value: new THREE.Color("#477dff") },
-    uStopB: { value: new THREE.Color("#9677ed") },
-    uStopC: { value: new THREE.Color("#ed8fd7") },
-    uStopD: { value: new THREE.Color("#c7a5ff") },
-    uProgress: { value: 1 },
-    uAccent: { value: new THREE.Color(accent) },
-  };
-  const mat = new THREE.ShaderMaterial({
-    vertexShader: SHELL_WEB_VERT,
-    fragmentShader: IRIDESCENT_FRAG,
-    uniforms,
-    transparent: true,
-    side: THREE.DoubleSide,
-    depthWrite: true,
-    depthTest: true,
-  });
-  mat.userData.dissolve = uniforms;
-  return mat;
-}
-
 /** Shader-independent dissolve for standard/physical materials: scatters
  *  vertices and gates alpha along the same diagonal, one shared program. */
 function attachDissolve(material: THREE.Material, accent: string, opaque = false): void {
@@ -534,24 +466,6 @@ function buildLensObject(scene: THREE.Object3D, lens: HomeLens): THREE.Object3D 
   if (lens.id === "ux") {
     material = makeShellWebMaterial(26, 18, { accent: lens.accent });
     innerMaterial = makeShellWebMaterial(16, 12, { lit: true, inner: true, accent: lens.accent });
-  // } else if (lens.id === "xr" && USE_PROCEDURAL_XR_MATERIAL) {
-  //   material = makeIridescentMaterial(lens.accent);
-  //   innerMaterial = new THREE.MeshPhysicalMaterial({
-  //     color: new THREE.Color("#182140"),
-  //     roughness: 0.1,
-  //     metalness: 0.08,
-  //     transmission: 0.62,
-  //     thickness: 0.16,
-  //     ior: 1.45,
-  //     transparent: true,
-  //     opacity: 0.32,
-  //     clearcoat: 1,
-  //     clearcoatRoughness: 0.1,
-  //     envMapIntensity: 1.3,
-  //     emissive: new THREE.Color("#202858"),
-  //     emissiveIntensity: 0.16,
-  //   });
-  //   attachDissolve(innerMaterial, lens.accent);
   } else if (lens.id === "product" && USE_PROCEDURAL_PRODUCT_MATERIAL) {
     material = makeMaterial(lens);
     innerMaterial = material;
