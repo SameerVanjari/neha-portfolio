@@ -1050,6 +1050,17 @@ button:focus-visible {
 .mcp-wide-figure--dark figcaption {
   color: var(--mcp-dark-muted);
 }
+.mcp-video-wrap {
+  margin-top: 16px;
+}
+.mcp-video-wrap video {
+  display: block;
+  width: 100%;
+  max-height: 620px;
+  border-radius: 14px;
+  background: #0e1631;
+  object-fit: contain;
+}
 .mcp-note-grid--dark .mcp-note-card {
   min-height: 134px;
   background: var(--mcp-card-dark);

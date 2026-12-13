@@ -28,6 +28,7 @@ export type PhysicalCaseConfig = {
   darkMuted: string;
   heroImage: string;
   heroImageAlt: string;
+  video?: string;
   heroTop: number;
   imageSizes: {
     hero: ImageSize;
@@ -100,6 +101,7 @@ const SWAP: PhysicalCaseConfig = {
   darkMuted: "#afc8a5",
   heroImage: image("swap-world", "hero"),
   heroImageAlt: "SWAP – The World forest-defence game and rhino controller",
+  video: "/case/swap-world/swap-game.mp4",
   heroTop: 80,
   imageSizes: {
     hero: { width: 600, height: 450 },
@@ -187,6 +189,7 @@ const PHYSIO: PhysicalCaseConfig = {
   darkMuted: "#b2c0eb",
   heroImage: image("physiotraining", "hero"),
   heroImageAlt: "PhysioTrain virtual rehabilitation therapy interface",
+  video: "/case/physiotraining/physiotraining.mp4",
   heroTop: 80,
   imageSizes: {
     hero: { width: 600, height: 450 },
@@ -274,6 +277,7 @@ const RAJASTHAN: PhysicalCaseConfig = {
   darkMuted: "#e8beca",
   heroImage: image("experience-rajasthan", "hero"),
   heroImageAlt: "Experience Rajasthan VR bioscope set",
+  video: "/case/experience-rajasthan/experience-rajasthan.mp4",
   heroTop: 125,
   imageSizes: {
     hero: { width: 600, height: 360 },
@@ -615,6 +619,19 @@ function PhysicalCaseStudy({ config }: { config: PhysicalCaseConfig }) {
             />
             <figcaption>{config.prototype.caption}</figcaption>
           </figure>
+          {config.video ? (
+            <div className="mcp-video-wrap">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster={config.prototype.image}
+                src={config.video}
+              >
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          ) : null}
           <div className="mcp-note-grid mcp-note-grid--dark">
             {config.prototype.cards.map((card) => (
               <article className="mcp-note-card" key={card.title}>
