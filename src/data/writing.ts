@@ -1,14 +1,11 @@
 /**
- * Writing — the outbound blog index.
+ * Writing — the legacy local snapshot and shared card type.
  *
- * There is no CMS and no database behind this: each entry points at a piece
- * Neha already published somewhere else (Medium, Substack, a conference page,
- * a PDF…). The /blog page renders these as cards and sends the reader to the
- * original, so the portfolio never holds a second copy of the article.
+ * The live /blog page now reads metadata from Strapi. This local snapshot is
+ * retained as a reference for the card shape and existing content.
  *
- * To add a post, append to `WRITING` below. `url` is required and is always
- * opened in a new tab; everything else is optional and simply hides when
- * omitted.
+ * `url` is required and is always opened in a new tab; everything else is
+ * optional and simply hides when omitted.
  */
 export interface WritingPost {
   /** Stable slug — used as the React key and (later) for deep links. */

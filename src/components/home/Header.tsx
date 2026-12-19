@@ -9,9 +9,9 @@ export default function Header() {
   return (
     <header
       data-shown={stage !== "loading"}
-      className="fade flex items-center justify-between px-6 py-4 lg:px-[132px] lg:py-[22px]"
+      className="fade flex items-center justify-between gap-[12px] px-4 py-4 sm:px-6 lg:px-[132px] lg:py-[22px]"
     >
-      <Link href="/" className="flex shrink-0 items-center gap-[12px]">
+      <Link href="/" className="flex shrink-0 items-center gap-[8px] lg:gap-[12px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/figma/brand/logo.png"
@@ -19,25 +19,25 @@ export default function Header() {
           aria-hidden
           className="h-[32px] w-[44px] rounded-[6px] object-cover"
         />
-        <span className="home-display text-[18px] font-bold text-[#f3f1ff]">Neha Mayacharya</span>
+        <span className="home-display hidden text-[18px] font-bold text-[#f3f1ff] sm:inline">Neha Mayacharya</span>
       </Link>
 
-      <nav aria-label="Primary" className="flex items-center gap-[32px]">
+      <nav aria-label="Primary" className="flex items-center gap-[16px] sm:gap-[24px] lg:gap-[32px]">
         <Link
           href="/projects"
-          className="home-body text-[15px] text-[#f3f1ff] transition-opacity hover:opacity-60"
+          className="home-body text-[14px] text-[#f3f1ff] transition-opacity hover:opacity-60 lg:text-[15px]"
         >
           Work
         </Link>
         <Link
           href="/about"
-          className="home-body text-[15px] text-[#f3f1ff] transition-opacity hover:opacity-60"
+          className="home-body text-[14px] text-[#f3f1ff] transition-opacity hover:opacity-60 lg:text-[15px]"
         >
           About
         </Link>
         <Link
           href="/blog"
-          className="home-body text-[15px] text-[#f3f1ff] transition-opacity hover:opacity-60"
+          className="home-body text-[14px] text-[#f3f1ff] transition-opacity hover:opacity-60 lg:text-[15px]"
         >
           Writing
         </Link>
@@ -45,7 +45,7 @@ export default function Header() {
           href="/resume.pdf"
           target="_blank"
           rel="noreferrer"
-          className="home-body text-[15px] text-[#f3f1ff] transition-opacity hover:opacity-60"
+          className="home-body text-[14px] text-[#f3f1ff] transition-opacity hover:opacity-60 lg:text-[15px]"
         >
           Resume
         </a>

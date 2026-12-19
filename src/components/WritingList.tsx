@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/landing/SiteFooter";
-import { WRITING, type WritingPost } from "@/data/writing";
+import type { WritingPost } from "@/data/writing";
 import { THEMES } from "@/data/themes";
 import { Reveal, useStagger } from "@/components/motion/reveal";
 import { useLoadStage } from "@/components/LoadStage";
@@ -12,17 +12,16 @@ import { useLoadStage } from "@/components/LoadStage";
 /**
  * /blog — the Writing index.
  *
- * Every card is an outbound link to a piece published elsewhere; there is no
- * on-site article. Cards are intentionally lighter than the project cards —
- * a piece of writing is a single click away, not a case study to explore — but
- * they share the site's paper, hairline and mono-eyebrow language so the page
- * reads as part of the same site.
+ * The cards are backed by Strapi metadata and remain outbound links to pieces
+ * published elsewhere. They are intentionally lighter than the project cards —
+ * a piece of writing is a single click away, not a case study to explore —
+ * while sharing the site's paper, hairline and mono-eyebrow language.
  */
 
 const DISPLAY = { fontFamily: "var(--font-display)" } as const;
 const BODY = { fontFamily: "var(--font-body)" } as const;
 
-export default function WritingList() {
+export default function WritingList({ posts }: { posts: WritingPost[] }) {
   const theme = THEMES.product;
   const { group, item } = useStagger({ step: 0.06, distance: 16 });
   // The grid is released with the preloader, so its entrance plays in front of
@@ -42,7 +41,7 @@ export default function WritingList() {
                 className="font-mono text-[11px] tracking-[0.22em]"
                 style={{ color: theme.muted }}
               >
-                WRITING · {String(WRITING.length).padStart(2, "0")}
+                 WRITING · {String(posts.length).padStart(2, "0")}
               </span>
             </div>
             <h1
@@ -52,20 +51,20 @@ export default function WritingList() {
               Writing
               <span className="font-light text-zinc-400">.</span>
             </h1>
-            <p className="mt-3 max-w-[540px] text-[15px] leading-[1.6] text-zinc-500" style={BODY}>
+            <p className="mt-3 max-w-[540px] text-[15px] leading-[1.6] text-zinc-600" style={BODY}>
               Notes on AI, XR, and product design. Each piece lives where it was
                published. The cards open the original in a new tab.
             </p>
           </header>
 
-          {WRITING.length > 0 ? (
+          {posts.length > 0 ? (
             <motion.ul
               variants={group}
               initial="hidden"
               animate={started ? "visible" : "hidden"}
               className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:gap-6 lg:grid-cols-3"
             >
-              {WRITING.map((post) => (
+              {posts.map((post) => (
                 <WritingCard key={post.id} post={post} variants={item} />
               ))}
             </motion.ul>
@@ -109,14 +108,12 @@ function WritingCard({
   variants: import("framer-motion").Variants;
 }) {
   const meta = [post.date, post.readingTime].filter(Boolean).join(" · ");
-
   return (
     <motion.li variants={variants} className="w-full">
       <a
         href={post.url}
         target="_blank"
         rel="noreferrer noopener"
-        aria-label={`${post.title} — read on ${post.source} (opens in a new tab)`}
         className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#DAD3C8] bg-[#FBF9F5] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-[2px] hover:shadow-[0_14px_40px_rgba(20,20,30,0.08)] motion-reduce:transform-none"
       >
         {/* Cover, when the piece has one; otherwise a quiet tinted band that
@@ -127,7 +124,8 @@ function WritingCard({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={post.cover}
-              alt={post.coverAlt ?? post.title}
+              alt=""
+              aria-hidden="true"
               loading="lazy"
               draggable={false}
               className="h-full w-full object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none"
@@ -189,6 +187,7 @@ function WritingCard({
             style={BODY}
           >
             Read on {post.source}
+            <span className="sr-only"> (opens in a new tab)</span>
             <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
               ↗
             </span>

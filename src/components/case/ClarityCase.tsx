@@ -1255,7 +1255,7 @@ function HowMightWe() {
 const PILL_STYLES: Record<string, { bg: string; fg: string }> = {
   none: { bg: "#EDEBE6", fg: "#5E6A6E" },
   partial: { bg: "#E4EEF0", fg: TEAL },
-  wrong: { bg: "#F5E8CE", fg: ORANGE },
+  wrong: { bg: "#F5E8CE", fg: "#984918" },
   clarity: { bg: AMBER, fg: DARK },
 };
 

@@ -72,7 +72,7 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     particles: "/figma/hero/particles-product.png",
     badge: "/figma/hero/badge-product.png",
     nodeEye: "/figma/timeline/product-lg.png",
-    nodeEyeSmall: "/figma/timeline/product-sm.png",
+    nodeEyeSmall: "/figma/icons/lens-product.png",
     ring: "/figma/timeline/ring-product.svg",
     workTitle: "Product work",
     projects: [
@@ -117,7 +117,7 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     particles: "/figma/hero/particles-ux.png",
     badge: "/figma/hero/badge-ux.png",
     nodeEye: "/figma/timeline/ux-lg.png",
-    nodeEyeSmall: "/figma/timeline/ux-sm.png",
+    nodeEyeSmall: "/figma/icons/lens-ux.png",
     ring: "/figma/timeline/ring-ux.svg",
     workTitle: "UX work",
     projects: [
@@ -162,7 +162,7 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     particles: "/figma/hero/particles-xr.png",
     badge: "/figma/hero/badge-xr.png",
     nodeEye: "/figma/timeline/xr-lg.png",
-    nodeEyeSmall: "/figma/timeline/xr-sm.png",
+    nodeEyeSmall: "/figma/icons/lens-xr.png",
     ring: "/figma/timeline/ring-xr.svg",
     workTitle: "XR work",
     projects: [
@@ -207,7 +207,7 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     particles: "/figma/hero/particles-ai.png",
     badge: "/figma/hero/badge-ai.png",
     nodeEye: "/figma/timeline/ai-lg.png",
-    nodeEyeSmall: "/figma/timeline/ai-sm.png",
+    nodeEyeSmall: "/figma/icons/lens-ai.png",
     ring: "/figma/timeline/ring-ai.svg",
     workTitle: "AI work",
     projects: [
@@ -320,11 +320,40 @@ export const RECOGNITION = [
   "Visiting faculty, IIT Bombay IDC",
 ];
 
+export const ABOUT_TOOLKIT_PRIMARY = [
+  "Figma",
+  "Framer",
+  "Miro",
+  "Adobe Creative Suite",
+  "Generative AI",
+  "Microsoft Azure AI",
+  "Unity 3D",
+];
+
+/** The "+15" tools revealed from the homepage Toolkit row. */
+export const ABOUT_TOOLKIT_MORE = [
+  "Rhino",
+  "Blender",
+  "ZBrush",
+  "Maya",
+  "Photoshop",
+  "Illustrator",
+  "After Effects",
+  "Premiere Pro",
+  "Unreal Engine",
+  "ShapesXR",
+  "8th Wall",
+  "Vuforia",
+  "LangChain",
+  "Claude API",
+  "Python",
+];
+
 export const ABOUT_ROWS = [
   { label: "Writing", value: "One article a month — WHO & HOW: AI Edition", accent: true },
   {
     label: "Toolkit",
-    value: "Rhino · Figma · Unity · ShapesXR · Blender · Claude API · +15",
+    value: "Figma · Framer · Miro · Adobe Creative Suite · Generative AI · Microsoft Azure AI · Unity 3D · +15",
     accent: false,
   },
   { label: "Off the clock", value: "Camera, canvas, clay, and dance", accent: false },

@@ -74,7 +74,7 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
                   Selected work
                   <span className="font-light text-zinc-400">.</span>
                 </h1>
-                <p className="mt-3 max-w-[520px] text-[14px] leading-[1.6] text-zinc-500">
+                <p className="mt-3 max-w-[520px] text-[14px] leading-[1.6] text-zinc-600">
                   Sort by perception: matching work slides to the front. Everything stays in the grid.
                 </p>
               </div>
@@ -120,7 +120,19 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
                       animate={{ opacity: isMatch ? 1 : 0.42 }}
                       className="will-change-transform"
                     >
-                      <Link href={`/projects/${p.id}`} className="block">
+                      <Link
+                        href={`/projects/${p.id}`}
+                        className="block"
+                        aria-label={[
+                          p.title,
+                          [p.year, p.meta].filter(Boolean).join(" · "),
+                          p.role,
+                          p.description,
+                          p.imageAlt,
+                        ]
+                          .filter(Boolean)
+                          .join(" — ")}
+                      >
                         <article
                           className="group overflow-hidden rounded-[20px] bg-white"
                           style={{
@@ -139,9 +151,12 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
                             </div>
                           </div>
                           <div className="px-4 py-4 md:px-5 md:py-5">
-                            <h3 className="font-display text-[16px] font-semibold leading-[1.15] tracking-[-0.02em] text-zinc-900" style={{ fontFamily: "var(--font-display)" }}>
+                            <h2
+                              className="font-display text-[16px] font-semibold leading-[1.15] tracking-[-0.02em] text-zinc-900"
+                              style={{ fontFamily: "var(--font-display)" }}
+                            >
                               {p.title}
-                            </h3>
+                            </h2>
                             <p className="mt-1 font-mono text-[10px] tracking-[0.14em] text-zinc-500">{p.role}</p>
                             <p className="mt-3 line-clamp-2 text-[13px] leading-[1.55] text-zinc-500">{p.description}</p>
                           </div>

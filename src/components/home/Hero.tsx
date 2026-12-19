@@ -91,7 +91,7 @@ export default function Hero({
   return (
     <section
       aria-label="Introduction"
-      className="relative flex flex-col items-center gap-[40px] px-6 pb-[64px] pt-[16px] lg:flex-row lg:gap-[48px] lg:px-[132px] lg:pb-[72px]"
+      className="relative flex flex-col items-center gap-[40px] px-6 pb-[64px] pt-[16px] min-[1400px]:flex-row min-[1400px]:gap-[48px] min-[1400px]:px-[132px] min-[1400px]:pb-[72px]"
 
     >
       {/* Full-hero WebGL: animated field + anchored interactive model. */}
@@ -144,7 +144,7 @@ export default function Hero({
           </div>
           <div className="relative flex w-full items-start">
             {/* Track */}
-            <div className="journey-track absolute left-[12.5%] right-[12.5%] top-[70.5px] h-[2px] rounded-[1px] lg:left-[47.5px] lg:right-auto lg:w-[483px]">
+            <div className="journey-track absolute left-[12.5%] right-[12.5%] top-[81px] h-[2px] rounded-[1px] min-[1400px]:left-[47.5px] min-[1400px]:right-auto min-[1400px]:w-[483px]">
               <div
                 aria-hidden
                 className="size-full rounded-[1px] opacity-55"
@@ -178,7 +178,7 @@ export default function Hero({
 
                 >
                   <span
-                    className={`home-body whitespace-nowrap text-[13px] ${
+                    className={`home-body flex h-[30px] w-full items-start justify-center text-center text-[10.5px] leading-[1.25] sm:text-[12px] min-[1400px]:items-center min-[1400px]:whitespace-nowrap min-[1400px]:text-[13px] ${
                       active ? "font-semibold text-[#f3f1ff]" : "font-medium text-[#aba8cc]"
 
                     }`}
