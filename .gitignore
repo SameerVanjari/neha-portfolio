@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# source GLB masters (hero serves optimized /public/models/logo-*.glb)
+public/Logo Sets/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
