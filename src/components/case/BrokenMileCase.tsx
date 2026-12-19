@@ -1,7 +1,14 @@
 "use client";
 
 import Nav from "@/components/Nav";
-import { Fragment, useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+} from "react";
 import Link from "next/link";
 import { motion, useMotionValue, useSpring, useTransform, type Variants } from "framer-motion";
 import {
@@ -31,6 +38,21 @@ const RED_BRIGHT = "#FF5A63";
 
 const DISPLAY = { fontFamily: "var(--font-display)" } as const;
 const BODY = { fontFamily: "var(--font-body)" } as const;
+const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+
+function subscribeFinePointer(onChange: () => void) {
+  const mediaQuery = window.matchMedia(FINE_POINTER_QUERY);
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+function getFinePointerSnapshot() {
+  return window.matchMedia(FINE_POINTER_QUERY).matches;
+}
+
+function getFinePointerServerSnapshot() {
+  return false;
+}
 
 /* ---------------------------------- assets --------------------------------- */
 /* Icons + vignettes exported from Figma "BrokenMileVisual (Components)"
@@ -210,7 +232,12 @@ function Vignette({ kind }: { kind: string }) {
 function HeadsetHover() {
   const frameRef = useRef<HTMLDivElement>(null);
   const reduce = useMotionPref();
-  const [canTilt, setCanTilt] = useState(false);
+  const finePointer = useSyncExternalStore(
+    subscribeFinePointer,
+    getFinePointerSnapshot,
+    getFinePointerServerSnapshot,
+  );
+  const canTilt = finePointer && !reduce;
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
   const spring = { duration: 0.45, bounce: 0.12 } as const;
@@ -221,11 +248,6 @@ function HeadsetHover() {
     const ry = Number(y);
     return `perspective(800px) translate3d(${ry * 0.8}px, ${rx * -0.8}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
   });
-
-  useEffect(() => {
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    setCanTilt(fine && !reduce);
-  }, [reduce]);
 
   function onMove(event: PointerEvent<HTMLDivElement>) {
     const frame = frameRef.current;

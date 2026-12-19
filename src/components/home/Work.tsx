@@ -64,7 +64,7 @@ export default function Work({
   const compact = ranks.filter((r) => r.slot === "compact");
 
   const chipBase =
-    "home-body flex items-center rounded-full text-[14px] transition-colors";
+    "home-body flex h-[40px] items-center rounded-full text-[14px] transition-colors";
   const idleChip = "border border-[#1c1a45] font-medium text-[#aba8cc]";
 
   return (
@@ -88,12 +88,12 @@ export default function Work({
 
       {/* Lens filter — mini orbs match the hero Journey nodes (583:519). */}
       <Reveal delay={0.06}>
-        <div className="flex flex-wrap gap-[10px]">
+        <div className="flex flex-wrap gap-[8px]">
           <button
             type="button"
             onClick={() => onFilter("all")}
             aria-pressed={filter === "all"}
-            className={`${chipBase} px-[16px] py-[9px] ${
+            className={`${chipBase} px-[16px] ${
               filter === "all"
                 ? "bg-[#f3f1ff] font-semibold text-[#0a0918]"
                 : idleChip
@@ -114,7 +114,7 @@ export default function Work({
                   setSpinning(id);
                 }}
                 onAnimationEnd={() => setSpinning(null)}
-                className={`${chipBase} gap-[8px] border py-[9px] pl-[6px] pr-[16px] ${
+                className={`${chipBase} gap-[8px] border pl-[7px] pr-[16px] ${
                   active
                     ? "border-[rgba(180,156,255,0.6)] text-[#f3f1ff]"
                     : idleChip

@@ -18,7 +18,7 @@ export default function Proof() {
         ))}
       </Reveal>
 
-      <Reveal delay={0.08}>
+      <Reveal delay={0.08} className="hidden lg:block">
         <div className="flex flex-wrap items-start gap-[12px]">
           {RECOGNITION.map((r) => (
             <span

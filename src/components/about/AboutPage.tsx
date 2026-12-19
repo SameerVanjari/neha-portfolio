@@ -8,6 +8,7 @@ import type { CSSProperties } from "react";
 import data from "@/data/portfolio.json";
 import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
+import { LENSES } from "@/data/lenses";
 import { useMotionPref } from "@/components/motion/reveal";
 
 type HighlightId = "systems" | "years" | "products" | "sectors" | "ai" | "xr" | "retail" | "degree";
@@ -143,13 +144,6 @@ const FILTERS: { id: FilterId; label: string }[] = [
   { id: "xr", label: "XR" },
   { id: "ai", label: "AI" },
 ];
-
-const FILTER_ORBS: Partial<Record<FilterId, string>> = {
-  product: "/clay/product-256.webp",
-  ux: "/clay/ux-256.webp",
-  xr: "/clay/xr-256.webp",
-  ai: "/clay/ai-256.webp",
-};
 
 const TOOL_MARKS: Record<string, string> = {
   Rhino: "Rh",
@@ -632,7 +626,7 @@ function Toolkit() {
       <div className="about-toolkit-controls">
         <div className="about-filter-row" role="group" aria-label="Filter toolkit">
           {FILTERS.map((item) => <button type="button" key={item.id} className={filter === item.id ? "is-active" : ""} onClick={() => { setFilter(item.id); if (item.id !== "all") setActiveTool(TOOL_GROUPS.find((group) => group.filter === item.id)?.tools[0] ?? "Unity 3D"); }} aria-pressed={filter === item.id}>
-            {item.id !== "all" && FILTER_ORBS[item.id] ? <Image src={FILTER_ORBS[item.id] as string} alt="" width={24} height={24} /> : null}
+            {item.id !== "all" ? <Image src={LENSES[item.id].nodeEyeSmall} alt="" width={24} height={24} /> : null}
             {item.label}
           </button>)}
         </div>

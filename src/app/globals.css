@@ -1050,6 +1050,17 @@ button:focus-visible {
 .mcp-wide-figure--dark figcaption {
   color: var(--mcp-dark-muted);
 }
+.mcp-video-wrap {
+  margin-top: 16px;
+}
+.mcp-video-wrap video {
+  display: block;
+  width: 100%;
+  max-height: 620px;
+  border-radius: 14px;
+  background: #0e1631;
+  object-fit: contain;
+}
 .mcp-note-grid--dark .mcp-note-card {
   min-height: 134px;
   background: var(--mcp-card-dark);
@@ -2095,8 +2106,9 @@ button:focus-visible {
 .about-toolkit-section { padding-bottom: 72px; }
 .about-toolkit-controls { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
 .about-filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.about-filter-row button { display: inline-flex; min-height: 34px; align-items: center; gap: 7px; padding: 0 14px; border: 1px solid var(--about-line); border-radius: 999px; color: var(--about-body); background: transparent; cursor: pointer; font: inherit; font-size: 13px; transition: background 180ms ease, color 180ms ease, border-color 180ms ease; }
-.about-filter-row button img { border-radius: 50%; object-fit: contain; }
+.about-filter-row button { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid var(--about-line); border-radius: 999px; color: var(--about-body); background: transparent; cursor: pointer; font: inherit; font-size: 14px; line-height: 1; white-space: nowrap; transition: background 180ms ease, color 180ms ease, border-color 180ms ease; }
+.about-filter-row button:has(img) { padding-left: 7px; }
+.about-filter-row button img { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; object-fit: cover; }
 .about-filter-row button:hover { border-color: var(--about-accent); color: var(--about-accent); background: color-mix(in srgb, var(--about-accent) 12%, transparent); }
 .about-filter-row button.is-active { border-color: var(--about-accent); color: var(--about-bg); background: var(--about-accent); }
 .about-toolkit-controls > p { margin: 0; color: var(--about-muted); font-size: 13px; }
@@ -2194,11 +2206,11 @@ button:focus-visible {
   .about-timeline-orb { grid-column: 1; grid-row: 1 / span 2; }
   .about-experience-row h3 { font-size: 18px; }
   .about-experience-row p { font-size: 14px; }
-  .about-tool-grid { grid-template-columns: repeat(3, 1fr); }
-  .about-toolkit-table { display: flex; overflow-x: auto; gap: 24px; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
-  .about-toolkit-table::-webkit-scrollbar { display: none; }
-  .about-tool-group { flex: 0 0 292px; }
-  .about-tool-group-make { flex-basis: 192px; }
+  .about-tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-toolkit-table { display: flex; flex-direction: column; gap: 24px; margin-right: 0; padding-right: 0; overflow-x: visible; }
+  .about-tool-group, .about-tool-group-make { flex: none; width: 100%; }
+  .about-tool-group-make .about-tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .about-tool-grid button { width: 100%; }
   .about-tool-detail { grid-template-columns: 56px 1fr; }
   .about-tool-detail div:last-child { grid-column: 2; }
   .about-work-bridge { align-items: flex-start; flex-direction: column; padding-bottom: 72px; }
