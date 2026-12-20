@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/models/:path*",
+        headers: [
+          // Model filenames are versioned by their semantic path. Keep the
+          // optimized GLBs out of repeat visits and never block HTML.
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

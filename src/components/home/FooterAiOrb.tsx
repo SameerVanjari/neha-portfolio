@@ -8,7 +8,7 @@ import { useMotionPref } from "@/components/motion/reveal";
 import { canUseWebGL } from "@/lib/webgl";
 
 type PointerRef = { current: { x: number; y: number } };
-const AI_MODEL = "/models/logo-ai.glb";
+const AI_MODEL = "/models/ai-v2.glb";
 
 function FooterAiScene({
   pointer,
