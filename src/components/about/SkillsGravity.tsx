@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import Image from "next/image";
 import { useMotionPref } from "@/components/motion/reveal";
+import { LENSES } from "@/data/lenses";
 
 /**
  * Gravity-skills playground, powered by a tiny hand-rolled 2D physics engine.
@@ -14,10 +16,8 @@ import { useMotionPref } from "@/components/motion/reveal";
  * raster) and pauses whenever the field is offscreen or the tab is hidden, so
  * it costs nothing until it's looked at.
  *
- * The field is deliberately mixed-shape: design/method skills are pills,
- * software and frameworks are rounded-square chips, and a handful of lead
- * skills are bigger still — so the toolkit reads at a glance, and bigger
- * bodies settle differently under gravity.
+ * The field is deliberately mixed-shape: most expertise is represented as
+ * pills, while the larger lead skills act as anchors in the pile.
  *
  * Pick a discipline and the field re-gravitates: matching skills lose weight
  * and float to the ceiling, the rest are pulled to the floor. Drag any body
@@ -26,40 +26,83 @@ import { useMotionPref } from "@/components/motion/reveal";
 
 type DomainId = "ux" | "xr" | "product" | "ai";
 type Kind = "skill" | "tool";
+type SkillSize = "small" | "medium" | "large";
 
 const DOMAINS: { id: DomainId | "all"; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "ux", label: "UX" },
-  { id: "xr", label: "VR" },
   { id: "product", label: "Product" },
+  { id: "ux", label: "UX" },
+  { id: "xr", label: "XR" },
   { id: "ai", label: "AI" },
 ];
 
-const SKILLS: { label: string; domains: DomainId[]; kind: Kind; big?: boolean }[] = [
-  { label: "Interaction Design", domains: ["ux", "product"], kind: "skill", big: true },
-  { label: "UX Design", domains: ["ux"], kind: "skill", big: true },
-  { label: "Design Systems", domains: ["ux", "product"], kind: "skill" },
-  { label: "WCAG Accessibility", domains: ["ux"], kind: "skill" },
+const SKILLS: { label: string; domains: DomainId[]; kind: Kind }[] = [
+  { label: "Competitive Analysis", domains: ["product"], kind: "skill" },
+  { label: "Stakeholder Collaboration", domains: ["product"], kind: "skill" },
+  { label: "Agile & Kanban", domains: ["product"], kind: "skill" },
+  { label: "Rapid Prototyping", domains: ["product"], kind: "skill" },
+  { label: "Cross-functional Collaboration", domains: ["product"], kind: "skill" },
+  { label: "User Stories", domains: ["product"], kind: "skill" },
+  { label: "Consumer Insights", domains: ["product"], kind: "skill" },
+  { label: "Design Systems", domains: ["product"], kind: "skill" },
+  { label: "Component Libraries", domains: ["product"], kind: "skill" },
+  { label: "Interaction Design Patterns", domains: ["product"], kind: "skill" },
+  { label: "UI Style Guides", domains: ["product"], kind: "skill" },
+  { label: "WCAG Compliance", domains: ["product"], kind: "skill" },
+  { label: "Design Thinking", domains: ["ux"], kind: "skill" },
+  { label: "Problem Framing", domains: ["ux"], kind: "skill" },
+  { label: "Heuristic Evaluations", domains: ["ux"], kind: "skill" },
   { label: "Usability Testing", domains: ["ux"], kind: "skill" },
-  { label: "Journey Mapping", domains: ["ux"], kind: "skill" },
-  { label: "Generative AI", domains: ["ai"], kind: "skill", big: true },
-  { label: "Conversational Interfaces", domains: ["ai", "ux"], kind: "skill" },
-  { label: "Adaptive UX", domains: ["ai", "ux"], kind: "skill" },
-  { label: "Spatial UI", domains: ["xr", "ux"], kind: "skill" },
-  { label: "NLP", domains: ["ai"], kind: "tool" },
-  { label: "Figma", domains: ["ux", "product"], kind: "tool", big: true },
-  { label: "Unity 3D", domains: ["xr"], kind: "tool", big: true },
-  { label: "Unreal Engine", domains: ["xr"], kind: "tool" },
-  { label: "Blender", domains: ["xr", "product"], kind: "tool" },
-  { label: "8th Wall", domains: ["xr"], kind: "tool" },
-  { label: "WebXR", domains: ["xr"], kind: "tool" },
-  { label: "Three.js", domains: ["xr"], kind: "tool" },
-  { label: "Python", domains: ["ai", "product"], kind: "tool" },
-  { label: "React", domains: ["product"], kind: "tool", big: true },
-  { label: "Microsoft Azure", domains: ["ai", "product"], kind: "tool" },
+  { label: "A/B Testing", domains: ["ux"], kind: "skill" },
+  { label: "Semi-Structured Interviews", domains: ["ux"], kind: "skill" },
+  { label: "Affinity Mapping", domains: ["ux"], kind: "skill" },
+  { label: "User Journeys", domains: ["ux"], kind: "skill" },
+  { label: "Persona Development", domains: ["ux"], kind: "skill" },
+  { label: "Wireframing", domains: ["ux"], kind: "skill" },
+  { label: "Storyboarding", domains: ["ux"], kind: "skill" },
+  { label: "VR / AR / MR Experience Design", domains: ["xr"], kind: "skill" },
+  { label: "Spatial Interaction Design", domains: ["xr"], kind: "skill" },
+  { label: "Multimodal Interfaces", domains: ["xr"], kind: "skill" },
+  { label: "Voice · Gesture · Gaze · Haptics", domains: ["xr"], kind: "skill" },
+  { label: "3D Storytelling", domains: ["xr"], kind: "skill" },
+  { label: "3D Visualization", domains: ["xr"], kind: "skill" },
+  { label: "Micro-interactions", domains: ["xr"], kind: "skill" },
+  { label: "Animation Design", domains: ["xr"], kind: "skill" },
+  { label: "Conversational AI", domains: ["ai"], kind: "skill" },
+  { label: "Dialogue Flow Design", domains: ["ai"], kind: "skill" },
+  { label: "Intent Recognition", domains: ["ai"], kind: "skill" },
+  { label: "NLP-driven UX", domains: ["ai"], kind: "skill" },
+  { label: "Designing for Generative AI", domains: ["ai"], kind: "skill" },
+  { label: "LLM Integration", domains: ["ai"], kind: "skill" },
+  { label: "Agentic Workflows", domains: ["ai"], kind: "skill" },
+  { label: "Prompt Design", domains: ["ai"], kind: "skill" },
+  { label: "Information Architecture for AI", domains: ["ai"], kind: "skill" },
+  { label: "Human-in-the-loop Design", domains: ["ai"], kind: "skill" },
 ];
 
 const BODY = { fontFamily: "var(--font-body)" } as const;
+
+/**
+ * Stable pseudo-random sizing: the same skill keeps its size across renders and
+ * hydration, but the field still gets the irregular rhythm of a hand-arranged
+ * set of objects instead of a uniform chip cloud.
+ */
+function getSkillSize(label: string): SkillSize {
+  let hash = 0;
+  for (let index = 0; index < label.length; index += 1) {
+    hash = (hash * 31 + label.charCodeAt(index)) | 0;
+  }
+  const bucket = Math.abs(hash) % 10;
+  return bucket < 3 ? "small" : bucket < 8 ? "medium" : "large";
+}
+
+function getSkillAngle(label: string): number {
+  let hash = 17;
+  for (let index = 0; index < label.length; index += 1) {
+    hash = (hash * 23 + label.charCodeAt(index)) | 0;
+  }
+  return (Math.abs(hash) % 9) - 4;
+}
 
 /* ------------------------------- engine tuning ------------------------------ */
 const GRAVITY = 1500; // px/s² pulling grounded bodies down
@@ -77,6 +120,8 @@ type Body = {
   y: number;
   vx: number;
   vy: number;
+  angle: number;
+  angularVelocity: number;
 };
 
 export default function SkillsGravity() {
@@ -87,7 +132,7 @@ export default function SkillsGravity() {
   const fieldRef = useRef<HTMLUListElement | null>(null);
   const elsRef = useRef<Map<string, HTMLLIElement>>(new Map());
   const relatedRef = useRef<Set<string>>(new Set());
-  const engineRef = useRef<((label: string, e: React.PointerEvent) => void) | null>(null);
+  const engineRef = useRef<((label: string, e: ReactPointerEvent<HTMLLIElement>) => void) | null>(null);
 
   const relatedLabels = useMemo(
     () => new Set((domain === "all" ? [] : SKILLS.filter((s) => s.domains.includes(domain))).map((s) => s.label)),
@@ -119,24 +164,56 @@ export default function SkillsGravity() {
 
     // Build bodies in a block at the top so they drop in and settle.
     const bodies: Body[] = [];
-    const gapX = 10;
-    const gapY = 10;
+    // Bodies start edge-to-edge. A gap here never gets resolved by gravity,
+    // because gravity only acts vertically, so it would remain visible in the
+    // settled pile forever.
+    const gapX = 0;
+    const gapY = 0;
     let cx = MARGIN;
     let cy = MARGIN;
+    let rowHeight = 0;
+    const rotatedSize = (w: number, h: number, angle: number) => {
+      const radians = (angle * Math.PI) / 180;
+      return {
+        width: w * Math.abs(Math.cos(radians)) + h * Math.abs(Math.sin(radians)),
+        height: w * Math.abs(Math.sin(radians)) + h * Math.abs(Math.cos(radians)),
+      };
+    };
     for (const s of SKILLS) {
       const el = elsRef.current.get(s.label);
       if (!el) continue;
       const w = el.offsetWidth;
       const h = el.offsetHeight;
-      if (cx + w > W - MARGIN) {
+      const angle = getSkillAngle(s.label);
+      const visualSize = rotatedSize(w, h, angle);
+      if (cx > MARGIN && cx + visualSize.width > W - MARGIN) {
         cx = MARGIN;
-        cy += h + gapY;
+        cy += rowHeight + gapY;
+        rowHeight = 0;
       }
-      bodies.push({ label: s.label, el, w, h, x: cx, y: cy, vx: 0, vy: 0 });
+      bodies.push({
+        label: s.label,
+        el,
+        w,
+        h,
+        x: cx,
+        y: cy,
+        vx: 0,
+        vy: 0,
+        angle,
+        angularVelocity: 0,
+      });
       el.style.transform = `translate3d(${cx}px,${cy}px,0)`;
-      cx += w + gapX;
+      cx += visualSize.width + gapX;
+      rowHeight = Math.max(rowHeight, visualSize.height);
     }
     if (!bodies.length) return;
+    const packedHeight = cy + rowHeight + MARGIN;
+    if (packedHeight > H) {
+      H = packedHeight;
+      field.style.height = `${H}px`;
+      maxY = H - MARGIN;
+    }
 
     let dragging: Body | null = null;
     let dragOffX = 0;
@@ -144,6 +221,7 @@ export default function SkillsGravity() {
     let dragT = 0;
 
     const clampV = (v: number) => (v > MAX_V ? MAX_V : v < -MAX_V ? -MAX_V : v);
+    const clampAngularV = (v: number) => (v > 720 ? 720 : v < -720 ? -720 : v);
 
     function integrate(dt: number) {
       const rel = relatedRef.current;
@@ -156,68 +234,101 @@ export default function SkillsGravity() {
         b.vy = clampV(b.vy);
         b.x += b.vx * dt;
         b.y += b.vy * dt;
+        b.angularVelocity *= Math.pow(0.94, dt * 60);
+        b.angularVelocity = clampAngularV(b.angularVelocity);
+        b.angle += b.angularVelocity * dt;
+        if (b.angle > 14) b.angle = 14;
+        if (b.angle < -14) b.angle = -14;
       }
     }
 
     function collide() {
-      const rel = relatedRef.current;
-      for (let it = 0; it < 6; it++) {
-        // Pairwise AABB separation. Floating and grounded bodies pass through
-        // each other, so a domain change reads as lifting/sinking rather than
-        // a shove. Incoming normal velocity is zeroed so stacks settle still.
+      const getBounds = (b: Body) => {
+        const size = rotatedSize(b.w, b.h, b.angle);
+        const halfW = size.width / 2;
+        const halfH = size.height / 2;
+        const centerX = b.x + b.w / 2;
+        const centerY = b.y + b.h / 2;
+        return {
+          left: centerX - halfW,
+          right: centerX + halfW,
+          top: centerY - halfH,
+          bottom: centerY + halfH,
+          centerX,
+          centerY,
+        };
+      };
+
+      for (let it = 0; it < 8; it++) {
+        // Resolve rotated AABB bounds rather than the unrotated element box.
+        // This keeps the visible pill corners from intersecting when a body
+        // settles at an angle. All bodies share the same collider space so
+        // floating and grounded pills cannot pass through one another.
         for (let i = 0; i < bodies.length; i++) {
           const a = bodies[i];
-          const aFloat = rel.has(a.label);
           for (let j = i + 1; j < bodies.length; j++) {
             const b = bodies[j];
-            if (aFloat !== rel.has(b.label)) continue;
-            const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+            const aBounds = getBounds(a);
+            const bBounds = getBounds(b);
+            const ox = Math.min(aBounds.right, bBounds.right) - Math.max(aBounds.left, bBounds.left);
             if (ox <= 0) continue;
-            const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+            const oy = Math.min(aBounds.bottom, bBounds.bottom) - Math.max(aBounds.top, bBounds.top);
             if (oy <= 0) continue;
             if (ox < oy) {
               const push = ox / 2;
-              if (a.x < b.x) {
+              if (aBounds.centerX < bBounds.centerX) {
                 a.x -= push;
                 b.x += push;
                 if (a.vx > 0) a.vx = 0;
                 if (b.vx < 0) b.vx = 0;
+                a.angularVelocity -= (b.vy - a.vy) * 0.002;
+                b.angularVelocity += (b.vy - a.vy) * 0.002;
               } else {
                 a.x += push;
                 b.x -= push;
                 if (a.vx < 0) a.vx = 0;
                 if (b.vx > 0) b.vx = 0;
+                a.angularVelocity += (b.vy - a.vy) * 0.002;
+                b.angularVelocity -= (b.vy - a.vy) * 0.002;
               }
             } else {
               const push = oy / 2;
-              if (a.y < b.y) {
+              const relativeX = b.vx - a.vx;
+              if (aBounds.centerY < bBounds.centerY) {
                 a.y -= push;
                 b.y += push;
                 if (a.vy > 0) a.vy = 0;
                 if (b.vy < 0) b.vy = 0;
+                a.angularVelocity += relativeX * 0.004;
+                b.angularVelocity -= relativeX * 0.004;
               } else {
                 a.y += push;
                 b.y -= push;
                 if (a.vy < 0) a.vy = 0;
                 if (b.vy > 0) b.vy = 0;
+                a.angularVelocity -= relativeX * 0.004;
+                b.angularVelocity += relativeX * 0.004;
               }
             }
           }
         }
         for (const b of bodies) {
-          if (b.x < minX) {
-            b.x = minX;
+          const bounds = getBounds(b);
+          if (bounds.left < minX) {
+            b.x += minX - bounds.left;
             if (b.vx < 0) b.vx = 0;
-          } else if (b.x + b.w > maxX) {
-            b.x = maxX - b.w;
+          } else if (bounds.right > maxX) {
+            b.x -= bounds.right - maxX;
             if (b.vx > 0) b.vx = 0;
           }
-          if (b.y < minY) {
-            b.y = minY;
+          const adjustedBounds = getBounds(b);
+          if (adjustedBounds.top < minY) {
+            b.y += minY - adjustedBounds.top;
             if (b.vy < 0) b.vy = 0;
-          } else if (b.y + b.h > maxY) {
-            b.y = maxY - b.h;
+          } else if (adjustedBounds.bottom > maxY) {
+            b.y -= adjustedBounds.bottom - maxY;
             if (b.vy > 0) b.vy = 0;
+            b.angularVelocity += b.vx * 0.012;
             b.vx *= FLOOR_FRICTION;
           }
         }
@@ -226,7 +337,7 @@ export default function SkillsGravity() {
 
     function render() {
       for (const b of bodies) {
-        b.el.style.transform = `translate3d(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px,0)`;
+        b.el.style.transform = `translate3d(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px,0) rotate(${b.angle.toFixed(2)}deg)`;
       }
     }
 
@@ -280,10 +391,15 @@ export default function SkillsGravity() {
       const ny = e.clientY - rect.top - dragOffY;
       const now = performance.now();
       const dtms = Math.max(4, now - dragT);
-      dragging.vx = clampV(((nx - dragging.x) / dtms) * 1000);
+      const dx = nx - dragging.x;
+      dragging.vx = clampV((dx / dtms) * 1000);
       dragging.vy = clampV(((ny - dragging.y) / dtms) * 1000);
       dragging.x = nx;
       dragging.y = ny;
+      dragging.angle += dx * 0.12;
+      if (dragging.angle > 14) dragging.angle = 14;
+      if (dragging.angle < -14) dragging.angle = -14;
+      dragging.angularVelocity = clampAngularV((dx / dtms) * 1000 * 0.08);
       dragT = now;
     };
     const onUp = () => {
@@ -306,6 +422,7 @@ export default function SkillsGravity() {
       dragging = b;
       b.vx = 0;
       b.vy = 0;
+      b.angularVelocity = 0;
       b.el.style.zIndex = "30";
       b.el.style.cursor = "grabbing";
       start();
@@ -356,28 +473,24 @@ export default function SkillsGravity() {
     };
   }, [reduce]);
 
-  const pillClass = (kind: Kind, big: boolean, isRel: boolean, isSink: boolean) => {
+  const pillClass = (kind: Kind, size: SkillSize, isRel: boolean, isSink: boolean) => {
     const shape = kind === "tool" ? "rounded-[14px] md:rounded-[16px]" : "rounded-full";
-    /* Phones get smaller bodies on purpose: the field is much narrower, so the
-       same pills would stack twice as deep and crowd the floor. Scaling them
-       down keeps a clear gap between the floated (matched) and sunk rows. */
-    const size =
-      kind === "tool"
-        ? big
-          ? "px-3.5 py-2 text-[12px] md:px-5 md:py-3 md:text-[15px]"
-          : "px-3 py-1.5 text-[11px] md:px-4 md:py-2.5 md:text-[13px]"
-        : big
-          ? "px-4 py-2.5 text-[13px] md:px-6 md:py-3.5 md:text-[16px]"
-          : "px-3.5 py-2 text-[12px] md:px-5 md:py-3 md:text-[14px]";
+    const sizeClass = {
+      small: "px-2.5 py-1.5 text-[11px] md:px-3.5 md:py-2 md:text-[12px]",
+      medium: "px-3.5 py-2 text-[12px] md:px-5 md:py-3 md:text-[14px]",
+      large: "px-4 py-2.5 text-[13px] md:px-6 md:py-3.5 md:text-[16px]",
+    }[size];
     const tone = isRel
-      ? "border-[#3B33B5] bg-[#3B33B5] text-white shadow-[0_10px_24px_rgba(59,51,181,0.30)]"
+      ? "border-[#B49CFF] bg-[#B49CFF]/15 text-[#F3F1FF] shadow-[0_10px_24px_rgba(180,156,255,0.22)]"
       : isSink
-        ? "border-[#E4DDD2] bg-[#F1ECE4] text-[#9A948B]"
-        : "border-[#CFC7BA] bg-[#F2EEE7] text-[#3A3833]";
-    return `inline-flex items-center gap-2 border font-medium tracking-[0.05em] ${shape} ${size} ${tone} ${
+        ? "border-[#1C1A45] bg-[#121130] text-[#77749B]"
+        : "border-[#2A2755] bg-[#121130] text-[#ABA8CC]";
+    return `inline-flex items-center gap-2 border font-medium tracking-[0.05em] ${shape} ${sizeClass} ${tone} ${
       isRel ? "z-20" : "z-10"
     }`;
   };
+
+  const floatingAccent = domain === "all" ? undefined : LENSES[domain].accent;
 
   return (
     <div>
@@ -390,25 +503,36 @@ export default function SkillsGravity() {
               type="button"
               aria-pressed={active}
               onClick={() => setDomain(d.id)}
-              className={`inline-flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-[12px] font-medium tracking-[0.06em] transition-colors ${
-                active ? "bg-[#17161B] text-[#F2EEE7]" : "border border-[#CFC7BA] text-[#3A3833] hover:border-[#17161B]"
+              className={`inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-[12px] font-medium tracking-[0.06em] transition-colors ${
+                active
+                  ? "bg-[#B49CFF] text-[#0A0918]"
+                  : "border border-[#1C1A45] text-[#ABA8CC] hover:border-[#B49CFF] hover:text-[#F3F1FF]"
               }`}
               style={BODY}
             >
+              {d.id !== "all" ? (
+                 <Image
+                   src={LENSES[d.id].nodeEyeSmall}
+                   alt=""
+                   width={24}
+                   height={24}
+                   className="size-6 rounded-full object-contain"
+                 />
+              ) : null}
               {d.label}
             </button>
           );
         })}
-        <span className="ml-1 text-[12px] text-[#8A857D]" style={BODY}>
-          Drag the pieces · pick a discipline to shift its gravity
+        <span className="ml-1 text-[12px] text-[#8E8BB3]" style={BODY}>
+          Drag and throw · select a lens to change the gravity
         </span>
       </div>
 
       <div
-        className="relative mt-5 overflow-hidden rounded-[18px] border border-[#DAD3C8] bg-[#FBF9F5] p-5"
+        className="relative mt-5 overflow-hidden rounded-[18px] border border-[#1C1A45] bg-[#0E0D22] p-5"
         style={{
           backgroundImage:
-            "radial-gradient(120% 80% at 50% 120%, rgba(59,51,181,0.06) 0%, rgba(59,51,181,0) 60%)",
+            "radial-gradient(120% 80% at 50% 120%, rgba(180,156,255,0.12) 0%, rgba(180,156,255,0) 60%)",
         }}
       >
         {reduce ? (
@@ -417,7 +541,11 @@ export default function SkillsGravity() {
             {SKILLS.map((s) => {
               const isRel = floating && relatedLabels.has(s.label);
               return (
-                <li key={s.label} className={pillClass(s.kind, !!s.big, isRel, false)} style={BODY}>
+                <li
+                  key={s.label}
+                  className={pillClass(s.kind, getSkillSize(s.label), isRel, false)}
+                  style={{ ...BODY, ...(isRel && floatingAccent ? { borderColor: floatingAccent } : {}) }}
+                >
                   {s.kind === "tool" ? <Dot /> : null}
                   {s.label}
                 </li>
@@ -427,7 +555,7 @@ export default function SkillsGravity() {
         ) : (
           <ul
             ref={fieldRef}
-            className="relative block h-[600px] select-none sm:h-[540px] md:h-[500px]"
+            className="relative block h-[680px] select-none sm:h-[560px] md:h-[520px]"
             style={{ touchAction: "none" }}
           >
             {SKILLS.map((s) => {
@@ -441,17 +569,19 @@ export default function SkillsGravity() {
                     e.preventDefault();
                     engineRef.current?.(s.label, e);
                   }}
+                  aria-label={`${s.label}. Drag to move`}
                   className={`absolute left-0 top-0 cursor-grab touch-none select-none will-change-transform ${pillClass(
                     s.kind,
-                    !!s.big,
+                    getSkillSize(s.label),
                     isRel,
                     isSink
                   )}`}
                   style={{
                     ...BODY,
+                    ...(isRel && floatingAccent ? { borderColor: floatingAccent } : {}),
                     opacity: ready ? 1 : 0,
                     transition:
-                      "opacity 400ms ease, background-color 300ms ease, border-color 300ms ease, color 300ms ease",
+                      "opacity 260ms var(--ease-out), background-color 220ms ease, border-color 220ms ease, color 220ms ease",
                   }}
                 >
                   {s.kind === "tool" ? <Dot /> : null}

@@ -13,14 +13,13 @@ import { useMotionPref } from "@/components/motion/reveal";
  * root transform, anchors the mesh to its layout slot and runs the dissolve.
  */
 
-type PointerRef = { current: { x: number; y: number } };
+type PointerRef = { current: { x: number; active: boolean } };
 
-const MAX_TILT = 0.18; // radians ≈ 10.3° pointer influence on each axis
+const MAX_YAW = THREE.MathUtils.degToRad(50);
 const REST_YAW = -0.35; // static three-quarter view when motion is reduced
-const IDLE_YAW_SPEED = 0.14; // rad/s — one slow full turn ≈ 45s
-const FLOAT_BOB = 0.045; // gentle free-floating drift (model-local units)
-const STIFFNESS = 100;
-const DAMPING = 10;
+const HOVER_EXIT_DELAY = 0.48;
+const STIFFNESS = 52;
+const DAMPING = 13;
 
 /* ---- dissolve transition ------------------------------------------------- */
 
@@ -177,13 +176,11 @@ export default function EyeModel({
   const { gl, camera } = useThree();
   const reduce = useMotionPref();
   const root = useRef<THREE.Group>(null);
-  const float = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
   const turn = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
-  const vel = useRef({ x: 0, y: 0 });
-  const idleYaw = useRef(REST_YAW);
-  const elapsed = useRef(0);
+  const yawVelocity = useRef(0);
+  const hoverRelease = useRef({ lastYaw: 0, elapsed: 0, wasActive: false });
   const targetPos = useRef(new THREE.Vector3());
   const targetScale = useRef(0.6);
   const outGroup = useRef<THREE.Group>(null);
@@ -310,50 +307,47 @@ export default function EyeModel({
 
     if (reduce) {
       // Hold a static three-quarter pose: no idle turntable, bob or pointer spring.
-      idleYaw.current = REST_YAW;
       if (spin.current) spin.current.rotation.y = REST_YAW;
       if (outGroup.current) outGroup.current.rotation.y = REST_YAW;
-      if (float.current) float.current.position.set(0, 0, 0);
       if (tilt.current) tilt.current.rotation.set(0, 0, 0);
-      vel.current.x = 0;
-      vel.current.y = 0;
+      yawVelocity.current = 0;
+      hoverRelease.current = { lastYaw: 0, elapsed: 0, wasActive: false };
       return;
     }
 
-    // Free-floating: a slow continuous turn reveals every side, with a gentle
-    // bob and sway so the sculpture drifts in place instead of sitting pinned.
-    const t = (elapsed.current += dt);
-    idleYaw.current += dt * IDLE_YAW_SPEED;
-    if (spin.current) spin.current.rotation.y = idleYaw.current;
-    if (outGroup.current) outGroup.current.rotation.y = idleYaw.current;
-    if (float.current) {
-      float.current.position.y = Math.sin(t * 0.85) * FLOAT_BOB;
-      float.current.position.x = Math.sin(t * 0.52) * FLOAT_BOB * 0.5;
-    }
-
-    // Symmetric cursor-follow tilt (offsets from the free-floating pose).
+    // Hover is constrained to horizontal yaw. HeroScene gates the pointer to
+    // the right-side / model halo zone before it reaches this spring. On exit,
+    // hold the last target briefly so the model does not snap back the instant
+    // the cursor crosses the interaction boundary.
     if (tilt.current) {
-      const tx = pointer.current.y * MAX_TILT;
-      const ty = pointer.current.x * MAX_TILT;
-      const ax = STIFFNESS * (tx - tilt.current.rotation.x) - DAMPING * vel.current.x;
-      vel.current.x += ax * dt;
-      tilt.current.rotation.x += vel.current.x * dt;
-      const ay = STIFFNESS * (ty - tilt.current.rotation.y) - DAMPING * vel.current.y;
-      vel.current.y += ay * dt;
-      tilt.current.rotation.y += vel.current.y * dt;
+      if (pointer.current.active) {
+        hoverRelease.current.lastYaw = pointer.current.x * MAX_YAW;
+        hoverRelease.current.elapsed = 0;
+        hoverRelease.current.wasActive = true;
+      } else if (hoverRelease.current.wasActive) {
+        hoverRelease.current.elapsed += dt;
+      }
+
+      const holdingLastYaw =
+        hoverRelease.current.wasActive && hoverRelease.current.elapsed < HOVER_EXIT_DELAY;
+      if (!holdingLastYaw) hoverRelease.current.wasActive = false;
+
+      const targetYaw = holdingLastYaw ? hoverRelease.current.lastYaw : 0;
+      const acceleration = STIFFNESS * (targetYaw - tilt.current.rotation.y) - DAMPING * yawVelocity.current;
+      yawVelocity.current += acceleration * dt;
+      tilt.current.rotation.y += yawVelocity.current * dt;
+      if (outGroup.current) outGroup.current.rotation.y = REST_YAW;
     }
   });
 
   return (
     <group ref={root} scale={0.6}>
-      <group ref={float}>
-        <group ref={tilt}>
-          <group ref={turn}>
-            <group ref={spin} rotation={[0, REST_YAW, 0]}>
-              <primitive object={object} />
-            </group>
+      <group ref={tilt}>
+        <group ref={turn}>
+          <group ref={spin} rotation={[0, REST_YAW, 0]}>
+            <primitive object={object} />
           </group>
-          <group ref={outGroup} />
+          <group ref={outGroup} rotation={[0, REST_YAW, 0]} />
         </group>
       </group>
     </group>

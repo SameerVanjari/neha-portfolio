@@ -2,12 +2,21 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { gsap } from "gsap";
+import dynamic from "next/dynamic";
 import type { HomeLens, HomeLensId } from "@/data/lenses";
 import { HERO_EYEBROW, LENS_ORDER, LENSES } from "@/data/lenses";
 import AnimatedHeadline from "@/components/home/AnimatedHeadline";
-import HeroScene from "@/components/home/HeroScene";
 import { useLoadStage } from "@/components/LoadStage";
 import { useMotionPref } from "@/components/motion/reveal";
+
+// Keep React Three Fiber, Drei and Three.js out of the first homepage chunk.
+// The copy/layout can paint and become interactive before this enhancement is
+// downloaded; HeroScene also idle-loads the actual GLB after the hero is near
+// the viewport.
+const HeroScene = dynamic(() => import("@/components/home/HeroScene"), {
+  ssr: false,
+  loading: () => null,
+});
 const TRACK_COLORS = ["#d9a066", "#c9d3e6", "#7fb2ff", "#b49cff"];
 /** Let the first Product model settle before the automatic lens reel begins. */
 const INTRO_START_DELAY = 1.4;
@@ -205,14 +214,27 @@ export default function Hero({
                       />
 
                     )}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={node.nodeEye}
-                      alt=""
-                      aria-hidden
-                      className="relative z-[1] size-[80px] object-contain opacity-90"
-
-                    />
+                    {id === "ai" ? (
+                      <span className="relative size-[56px] shrink-0 overflow-hidden rounded-full">
+                        {/* Keep the AI mark itself borderless; the selection ring
+                            above is the only active-state border. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/figma/icons/lens-ai.png"
+                          alt=""
+                          aria-hidden
+                          className="absolute inset-0 size-[56px] max-w-none rounded-full object-contain"
+                        />
+                      </span>
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={node.nodeEye}
+                        alt=""
+                        aria-hidden
+                        className="relative z-[1] size-[80px] max-w-none shrink-0 object-contain opacity-90"
+                      />
+                    )}
 
                   </span>
                   <span
@@ -273,17 +295,17 @@ export default function Hero({
         aria-hidden
         className="rise-scale relative z-10 aspect-square w-[min(500px,86vw)] shrink-0 [--rise-delay:220ms]"
       >
-        {/* Raster fallback occupies the same slot as the live WebGL model so
-            it never adds a second flex item or shifts the hero column. */}
-        {webglAvailable === false && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={lens.particles} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-0 size-[140%] -translate-x-1/2 -translate-y-1/2 object-contain" />
-            <motion.div className="relative z-[1] size-full">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={lens.eye} alt="" draggable={false} className="absolute left-[8%] top-[8%] size-[84%] object-contain" />
-            </motion.div>
-          </>
+        {/* Small static fallback while the new GLB is loading, or when WebGL
+            is unavailable. It never occupies a second flex item. */}
+        {webglAvailable !== true && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={lens.nodeEye}
+            alt=""
+            aria-hidden
+            decoding="async"
+            className="pointer-events-none absolute left-1/2 top-1/2 size-[58%] -translate-x-1/2 -translate-y-1/2 object-contain opacity-90"
+          />
         )}
       </div>
 

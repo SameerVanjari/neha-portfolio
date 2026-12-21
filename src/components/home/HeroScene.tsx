@@ -1,6 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import {
+  Component,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Canvas } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import type { HomeLens } from "@/data/lenses";
@@ -9,10 +16,31 @@ import Backdrop from "@/components/home/Backdrop";
 import EyeModel from "@/components/home/EyeModel";
 import { canUseWebGL } from "@/lib/webgl";
 
+class SceneErrorBoundary extends Component<
+  { children: ReactNode; onError: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 /**
  * Full-hero WebGL layer: the model is anchored (via `anchorRef`) to its slot
- * in the layout. The animated backdrop sits behind the model, while the
- * supplied Figma particle mask is the exact loading reference beneath it.
+ * in the layout. The animated backdrop sits behind the model. The scene is
+ * intentionally idle-loaded: the page and hero copy render first,
+ * then WebGL starts when this hero is near the viewport. The model files
+ * themselves are Meshopt-compressed and loaded by GLTFLoader on demand.
  */
 export default function HeroScene({
   lens,
@@ -26,29 +54,18 @@ export default function HeroScene({
   onWebGLAvailable?: (available: boolean) => void;
 }) {
   const reduce = useMotionPref();
-  const pointer = useRef({ x: 0, y: 0 });
+  const backgroundPointer = useRef({ x: 0, y: 0 });
+  const modelPointer = useRef({ x: 0, active: false });
   const containerRef = useRef<HTMLDivElement>(null);
+  const rendererCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [visible, setVisible] = useState(true);
-  const [webglAvailable, setWebglAvailable] = useState(false);
-
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const available = canUseWebGL();
-      setWebglAvailable(available);
-      onWebGLAvailable?.(available);
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [onWebGLAvailable]);
-  const isProduct = lens.id === "product";
-  // Product / wood uses one elevated key on the YZ plane so the inner ball
-  // receives a readable cast shadow. Do not add ambient, hemisphere, or
-  // environment lights to this branch.
-  const externalLightScale = isProduct ? 0.4 : 1;
-  const keyPosition = lens.id === "product" ? ([5, 7, 14] as const) : ([3, 4, 5] as const);
+  const [sceneStarted, setSceneStarted] = useState(false);
+  const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
 
   useEffect(() => {
     const element = containerRef.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
+    if (!element) return;
+    if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
       { rootMargin: "240px" },
@@ -58,15 +75,103 @@ export default function HeroScene({
   }, []);
 
   useEffect(() => {
+    if (!visible || typeof window === "undefined") return;
+
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    const start = () => {
+      if (cancelled) return;
+      setSceneStarted(true);
+      const available = canUseWebGL();
+      setWebglAvailable(available);
+      onWebGLAvailable?.(available);
+    };
+
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    if (typeof idleWindow.requestIdleCallback === "function") {
+      idleId = idleWindow.requestIdleCallback(start, { timeout: 1200 });
+    } else {
+      timeoutId = window.setTimeout(start, 180);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined) idleWindow.cancelIdleCallback?.(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [onWebGLAvailable, visible]);
+
+  useEffect(() => {
+    const canvas = rendererCanvasRef.current;
+    if (!canvas) return;
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      setWebglAvailable(false);
+      onWebGLAvailable?.(false);
+    };
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+    return () => canvas.removeEventListener("webglcontextlost", handleContextLost);
+  }, [onWebGLAvailable, sceneStarted, webglAvailable]);
+
+  useEffect(() => {
     if (reduce || typeof window === "undefined") return;
     if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
     const onMove = (e: PointerEvent) => {
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
+      const section = containerRef.current?.getBoundingClientRect();
+      const insideSection =
+        !!section &&
+        e.clientX >= section.left &&
+        e.clientX <= section.right &&
+        e.clientY >= section.top &&
+        e.clientY <= section.bottom;
+
+      if (insideSection && section) {
+        backgroundPointer.current.x = ((e.clientX - section.left) / section.width) * 2 - 1;
+        backgroundPointer.current.y = -(((e.clientY - section.top) / section.height) * 2 - 1);
+      } else {
+        backgroundPointer.current.x = 0;
+        backgroundPointer.current.y = 0;
+      }
+
+      const anchor = anchorRef.current?.getBoundingClientRect();
+      const onRightSide = e.clientX >= window.innerWidth * 0.6;
+      let inModelCircle = false;
+      let centerX = window.innerWidth * 0.78;
+
+      if (anchor) {
+        centerX = anchor.left + anchor.width / 2;
+        const centerY = anchor.top + anchor.height / 2;
+        const radius = Math.max(anchor.width, anchor.height) * 0.82;
+        const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+        const insideModel =
+          e.clientX >= anchor.left &&
+          e.clientX <= anchor.right &&
+          e.clientY >= anchor.top &&
+          e.clientY <= anchor.bottom;
+        inModelCircle = !insideModel && distance <= radius;
+      }
+
+      const active = insideSection && (onRightSide || inModelCircle);
+      modelPointer.current.active = active;
+      if (!active) {
+        modelPointer.current.x = 0;
+        return;
+      }
+
+      // Only the horizontal cursor distance drives the model. Vertical cursor
+      // movement is intentionally ignored.
+      const responseRange = Math.max(window.innerWidth * 0.22, anchor?.width ?? 0);
+      modelPointer.current.x = Math.max(-1, Math.min(1, (e.clientX - centerX) / responseRange));
     };
     const reset = () => {
-      pointer.current.x = 0;
-      pointer.current.y = 0;
+      backgroundPointer.current.x = 0;
+      backgroundPointer.current.y = 0;
+      modelPointer.current.x = 0;
+      modelPointer.current.active = false;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("blur", reset);
@@ -76,11 +181,18 @@ export default function HeroScene({
       window.removeEventListener("blur", reset);
       document.removeEventListener("mouseleave", reset);
     };
-  }, [reduce]);
+  }, [anchorRef, reduce]);
+
+  const isProduct = lens.id === "product";
+  // Product / wood uses one elevated key on the YZ plane so the inner ball
+  // receives a readable cast shadow. Do not add ambient, hemisphere, or
+  // environment lights to this branch.
+  const externalLightScale = isProduct ? 0.4 : 1;
+  const keyPosition = lens.id === "product" ? ([5, 7, 14] as const) : ([3, 4, 5] as const);
 
   return (
     <div ref={containerRef} className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-      {webglAvailable && (
+      {sceneStarted && webglAvailable && (
         <Canvas
           camera={{ position: [0, 0, 5], fov: 35 }}
           dpr={[0.75, 1.25]}
@@ -91,6 +203,9 @@ export default function HeroScene({
             powerPreference: "default",
           }}
           frameloop={reduce || !visible ? "demand" : "always"}
+          onCreated={({ gl }) => {
+            rendererCanvasRef.current = gl.domElement;
+          }}
         >
           {isProduct ? (
             // Wood / first lens: a distant 45-degree YZ key plus a very low
@@ -105,19 +220,26 @@ export default function HeroScene({
               <directionalLight position={keyPosition} intensity={1.1 * externalLightScale} />
             </>
           )}
-          <Suspense fallback={null}>
-            <Backdrop lens={lens} pointer={pointer} />
-            <EyeModel lens={lens} pointer={pointer} anchorRef={anchorRef} onReady={onReady} />
-            {!isProduct && (
-              <Environment resolution={128}>
-                <Lightformer intensity={1.8 * externalLightScale} position={[0, 3, 3]} scale={[6, 6, 1]} color="#ffffff" />
-                <Lightformer intensity={1.2 * externalLightScale} position={[-4, 1, 3]} scale={[4, 4, 1]} color="#ffffff" />
-                <Lightformer intensity={1.1 * externalLightScale} position={[4, -1, 3]} scale={[4, 4, 1]} color={lens.accent} />
-                <Lightformer intensity={0.9 * externalLightScale} position={[0, -3, 3]} scale={[6, 6, 1]} color="#ffffff" />
-                <Lightformer intensity={0.8 * externalLightScale} position={[0, 1, -4]} scale={[6, 6, 1]} color="#ffffff" />
-              </Environment>
-            )}
-          </Suspense>
+          <SceneErrorBoundary
+            onError={() => {
+              setWebglAvailable(false);
+              onWebGLAvailable?.(false);
+            }}
+          >
+            <Suspense fallback={null}>
+              <Backdrop lens={lens} pointer={backgroundPointer} />
+              <EyeModel lens={lens} pointer={modelPointer} anchorRef={anchorRef} onReady={onReady} />
+              {!isProduct && (
+                <Environment resolution={128}>
+                  <Lightformer intensity={1.8 * externalLightScale} position={[0, 3, 3]} scale={[6, 6, 1]} color="#ffffff" />
+                  <Lightformer intensity={1.2 * externalLightScale} position={[-4, 1, 3]} scale={[4, 4, 1]} color="#ffffff" />
+                  <Lightformer intensity={1.1 * externalLightScale} position={[4, -1, 3]} scale={[4, 4, 1]} color={lens.accent} />
+                  <Lightformer intensity={0.9 * externalLightScale} position={[0, -3, 3]} scale={[6, 6, 1]} color="#ffffff" />
+                  <Lightformer intensity={0.8 * externalLightScale} position={[0, 1, -4]} scale={[6, 6, 1]} color="#ffffff" />
+                </Environment>
+              )}
+            </Suspense>
+          </SceneErrorBoundary>
         </Canvas>
       )}
     </div>

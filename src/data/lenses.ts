@@ -33,15 +33,11 @@ export interface HomeLens {
   headlineLead: string;
   headlineAccent: string;
   subline: string;
-  /** Hero render + its particle field + lens badge. */
   /** GLB used by this lens in the hero scene. */
   model: string;
   /** About portrait for this lens: an illustrated working scene. */
   portrait: string;
   portraitAlt: string;
-  eye: string;
-  particles: string;
-  badge: string;
   /** Large/small timeline eye marks. */
   nodeEye: string;
   nodeEyeSmall: string;
@@ -65,12 +61,9 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     headlineLead: "Designing for ",
     headlineAccent: "touch, use, and longevity.",
     subline: "Physical objects, mobile apps, and end-to-end launches.",
-    model: "/models/logo-product.glb",
+    model: "/models/product-v2.glb",
     portrait: "/product-design.jpeg",
     portraitAlt: "Neha Mayacharya woodworking at a bench",
-    eye: "/figma/hero/eye-product.png",
-    particles: "/figma/hero/particles-product.png",
-    badge: "/figma/hero/badge-product.png",
     nodeEye: "/figma/timeline/product-lg.png",
     nodeEyeSmall: "/figma/icons/lens-product.png",
     ring: "/figma/timeline/ring-product.svg",
@@ -110,12 +103,9 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     headlineLead: "Designing for ",
     headlineAccent: "clarity, flow, and ease.",
     subline: "Dashboards, user journeys, and usability research.",
-    model: "/models/logo-ux.glb",
+    model: "/models/ux-v2.glb",
     portrait: "/ux-design.jpeg",
     portraitAlt: "Neha Mayacharya designing on a tablet",
-    eye: "/figma/hero/eye-ux.png",
-    particles: "/figma/hero/particles-ux.png",
-    badge: "/figma/hero/badge-ux.png",
     nodeEye: "/figma/timeline/ux-lg.png",
     nodeEyeSmall: "/figma/icons/lens-ux.png",
     ring: "/figma/timeline/ring-ux.svg",
@@ -155,12 +145,9 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     headlineLead: "Designing for ",
     headlineAccent: "hands, space, and presence.",
     subline: "VR, AR, and MR experiences shaped by gesture, gaze, and voice.",
-    model: "/models/logo-xr.glb",
+    model: "/models/xr-v2.glb",
     portrait: "/xr-design.jpeg",
     portraitAlt: "Neha Mayacharya working in a VR headset",
-    eye: "/figma/hero/eye-xr.png",
-    particles: "/figma/hero/particles-xr.png",
-    badge: "/figma/hero/badge-xr.png",
     nodeEye: "/figma/timeline/xr-lg.png",
     nodeEyeSmall: "/figma/icons/lens-xr.png",
     ring: "/figma/timeline/ring-xr.svg",
@@ -200,12 +187,9 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     headlineLead: "Designing for ",
     headlineAccent: "judgment, context, and care.",
     subline: "Conversational agents, copilots, and adaptive interfaces.",
-    model: "/models/logo-ai.glb",
+    model: "/models/ai-v2.glb",
     portrait: "/profile/neha-smile.webp",
     portraitAlt: "Neha Mayacharya creating AI agents on a laptop",
-    eye: "/figma/hero/eye-ai.png",
-    particles: "/figma/hero/particles-ai.png",
-    badge: "/figma/hero/badge-ai.png",
     nodeEye: "/figma/timeline/ai-lg.png",
     nodeEyeSmall: "/figma/icons/lens-ai.png",
     ring: "/figma/timeline/ring-ai.svg",
