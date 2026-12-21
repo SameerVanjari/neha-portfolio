@@ -10,6 +10,7 @@ import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 import { LENSES } from "@/data/lenses";
 import { useMotionPref } from "@/components/motion/reveal";
+import SkillsGravity from "@/components/about/SkillsGravity";
 
 type HighlightId = "systems" | "years" | "products" | "sectors" | "ai" | "xr" | "retail" | "degree";
 type FilterId = "all" | "product" | "ux" | "xr" | "ai";
@@ -88,29 +89,6 @@ const GALLERY_IMAGES = [
   { src: "/about-gallery/teaching-02.jpeg", alt: "An audience during a teaching session", caption: "Teaching · audience", event: "Teaching session" },
   { src: "/about-gallery/immersive-01.jpeg", alt: "A group at an immersive technology event", caption: "Immersive event · group", event: "Immersive event" },
   { src: "/about-gallery/immersive-02.jpeg", alt: "A group gathered around an immersive display", caption: "Immersive event · display", event: "Immersive event" },
-] as const;
-
-const EXPERTISE = [
-  {
-    title: "Product & Systems",
-    orb: "/clay/product-256.webp",
-    skills: ["Competitive Analysis", "Stakeholder Collaboration", "Agile & Kanban", "Rapid Prototyping", "Cross-functional Collaboration", "User Stories", "Consumer Insights", "Design Systems", "Component Libraries", "Interaction Design Patterns", "UI Style Guides", "WCAG Compliance"],
-  },
-  {
-    title: "UX Design & Research",
-    orb: "/clay/ux-256.webp",
-    skills: ["Design Thinking", "Problem Framing", "Heuristic Evaluations", "Usability Testing", "A/B Testing", "Semi-Structured Interviews", "Affinity Mapping", "User Journeys", "Persona Development", "Wireframing", "Storyboarding"],
-  },
-  {
-    title: "Immersive & Spatial",
-    orb: "/clay/xr-256.webp",
-    skills: ["VR / AR / MR Experience Design", "Spatial Interaction Design", "Multimodal Interfaces", "Voice · Gesture · Gaze · Haptics", "3D Storytelling", "3D Visualization", "Micro-interactions", "Animation Design"],
-  },
-  {
-    title: "AI & Emerging Tech",
-    orb: "/clay/ai-256.webp",
-    skills: ["Conversational AI", "Dialogue Flow Design", "Intent Recognition", "NLP-driven UX", "Designing for Generative AI", "LLM Integration", "Agentic Workflows", "Prompt Design", "Information Architecture for AI", "Human-in-the-loop Design"],
-  },
 ] as const;
 
 const PROCESS = [
@@ -479,14 +457,7 @@ function Expertise() {
   return (
     <section className="about-section about-container">
       <SectionHeading eyebrow="Expertise" title="Four lenses, one practice" />
-      <div className="about-expertise-grid">
-        {EXPERTISE.map((group) => (
-          <article className="about-expertise-card" key={group.title}>
-            <div className="about-card-heading"><Image src={group.orb} alt="" width={34} height={34} /><h3>{group.title}</h3></div>
-            <div className="about-skill-chips">{group.skills.map((skill) => <span key={skill}>{skill}</span>)}</div>
-          </article>
-        ))}
-      </div>
+      <SkillsGravity />
     </section>
   );
 }

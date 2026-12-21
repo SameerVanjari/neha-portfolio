@@ -54,7 +54,8 @@ export default function HeroScene({
   onWebGLAvailable?: (available: boolean) => void;
 }) {
   const reduce = useMotionPref();
-  const pointer = useRef({ x: 0, y: 0 });
+  const backgroundPointer = useRef({ x: 0, y: 0 });
+  const modelPointer = useRef({ x: 0, active: false });
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [visible, setVisible] = useState(true);
@@ -120,12 +121,57 @@ export default function HeroScene({
     if (reduce || typeof window === "undefined") return;
     if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
     const onMove = (e: PointerEvent) => {
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
+      const section = containerRef.current?.getBoundingClientRect();
+      const insideSection =
+        !!section &&
+        e.clientX >= section.left &&
+        e.clientX <= section.right &&
+        e.clientY >= section.top &&
+        e.clientY <= section.bottom;
+
+      if (insideSection && section) {
+        backgroundPointer.current.x = ((e.clientX - section.left) / section.width) * 2 - 1;
+        backgroundPointer.current.y = -(((e.clientY - section.top) / section.height) * 2 - 1);
+      } else {
+        backgroundPointer.current.x = 0;
+        backgroundPointer.current.y = 0;
+      }
+
+      const anchor = anchorRef.current?.getBoundingClientRect();
+      const onRightSide = e.clientX >= window.innerWidth * 0.6;
+      let inModelCircle = false;
+      let centerX = window.innerWidth * 0.78;
+
+      if (anchor) {
+        centerX = anchor.left + anchor.width / 2;
+        const centerY = anchor.top + anchor.height / 2;
+        const radius = Math.max(anchor.width, anchor.height) * 0.82;
+        const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+        const insideModel =
+          e.clientX >= anchor.left &&
+          e.clientX <= anchor.right &&
+          e.clientY >= anchor.top &&
+          e.clientY <= anchor.bottom;
+        inModelCircle = !insideModel && distance <= radius;
+      }
+
+      const active = insideSection && (onRightSide || inModelCircle);
+      modelPointer.current.active = active;
+      if (!active) {
+        modelPointer.current.x = 0;
+        return;
+      }
+
+      // Only the horizontal cursor distance drives the model. Vertical cursor
+      // movement is intentionally ignored.
+      const responseRange = Math.max(window.innerWidth * 0.22, anchor?.width ?? 0);
+      modelPointer.current.x = Math.max(-1, Math.min(1, (e.clientX - centerX) / responseRange));
     };
     const reset = () => {
-      pointer.current.x = 0;
-      pointer.current.y = 0;
+      backgroundPointer.current.x = 0;
+      backgroundPointer.current.y = 0;
+      modelPointer.current.x = 0;
+      modelPointer.current.active = false;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("blur", reset);
@@ -135,7 +181,7 @@ export default function HeroScene({
       window.removeEventListener("blur", reset);
       document.removeEventListener("mouseleave", reset);
     };
-  }, [reduce]);
+  }, [anchorRef, reduce]);
 
   const isProduct = lens.id === "product";
   // Product / wood uses one elevated key on the YZ plane so the inner ball
@@ -181,8 +227,8 @@ export default function HeroScene({
             }}
           >
             <Suspense fallback={null}>
-              <Backdrop lens={lens} pointer={pointer} />
-              <EyeModel lens={lens} pointer={pointer} anchorRef={anchorRef} onReady={onReady} />
+              <Backdrop lens={lens} pointer={backgroundPointer} />
+              <EyeModel lens={lens} pointer={modelPointer} anchorRef={anchorRef} onReady={onReady} />
               {!isProduct && (
                 <Environment resolution={128}>
                   <Lightformer intensity={1.8 * externalLightScale} position={[0, 3, 3]} scale={[6, 6, 1]} color="#ffffff" />

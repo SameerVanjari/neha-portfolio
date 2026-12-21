@@ -214,14 +214,27 @@ export default function Hero({
                       />
 
                     )}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={node.nodeEye}
-                      alt=""
-                      aria-hidden
-                      className="relative z-[1] size-[80px] object-contain opacity-90"
-
-                    />
+                    {id === "ai" ? (
+                      <span className="relative size-[56px] shrink-0 overflow-hidden rounded-full">
+                        {/* Keep the AI mark itself borderless; the selection ring
+                            above is the only active-state border. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/figma/icons/lens-ai.png"
+                          alt=""
+                          aria-hidden
+                          className="absolute inset-0 size-[56px] max-w-none rounded-full object-contain"
+                        />
+                      </span>
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={node.nodeEye}
+                        alt=""
+                        aria-hidden
+                        className="relative z-[1] size-[80px] max-w-none shrink-0 object-contain opacity-90"
+                      />
+                    )}
 
                   </span>
                   <span

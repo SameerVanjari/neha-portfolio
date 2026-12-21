@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LayoutGroup, motion } from "framer-motion";
-import { useMotionPref } from "@/components/motion/reveal";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { EASE_OUT, useMotionPref } from "@/components/motion/reveal";
 import Nav from "@/components/Nav";
 import { THEMES, type ThemeId } from "@/data/themes";
 import { CASE_STUDIES } from "@/data/case-studies";
@@ -45,14 +45,8 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
     router.replace(next === "all" ? "/projects" : `/projects?lens=${next}`, { scroll: false });
   };
 
-  const ranked = useMemo(
-    () =>
-      projects.map((p, index) => ({
-        p,
-        index,
-        order: sort === "all" ? index : p.lens === sort ? index : 1000 + index,
-        isMatch: sort === "all" || p.lens === sort,
-      })),
+  const visibleProjects = useMemo(
+    () => (sort === "all" ? projects : projects.filter((project) => project.lens === sort)),
     [projects, sort]
   );
 
@@ -74,12 +68,12 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
                   Selected work
                   <span className="font-light text-zinc-400">.</span>
                 </h1>
-                <p className="mt-3 max-w-[520px] text-[14px] leading-[1.6] text-zinc-600">
-                  Sort by perception: matching work slides to the front. Everything stays in the grid.
-                </p>
-              </div>
+                   <p className="mt-3 max-w-[520px] text-[14px] leading-[1.6] text-zinc-600">
+                   Filter by perception. The stage clears and only the work in that lens remains.
+                 </p>
+               </div>
 
-              <div className="relative z-20 flex flex-wrap gap-1.5" role="group" aria-label="Sort projects by perception">
+               <div className="relative z-20 flex flex-wrap gap-1.5" role="group" aria-label="Filter projects by perception">
                 {SORTS.map((s) => {
                   const isActive = sort === s;
                   return (
@@ -88,38 +82,54 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
                       type="button"
                       onClick={() => changeSort(s)}
                       aria-pressed={isActive}
-                      className="cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] transition-colors"
+                      className="relative cursor-pointer overflow-hidden rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] transition-colors"
                       style={{
-                        background: isActive ? "#111827" : "#fff",
+                        background: isActive ? "transparent" : "#fff",
                         color: isActive ? "#fff" : "#52525b",
                         borderColor: isActive ? "#111827" : "rgba(0,0,0,0.08)",
                       }}
                     >
-                      {s === "all" ? "All" : SORT_LABELS[s]}
+                      {isActive ? (
+                        <motion.span
+                          layoutId="projects-filter-pill"
+                          className="absolute inset-0 rounded-full bg-[#111827]"
+                          transition={reduce ? { duration: 0 } : { duration: 0.22, ease: EASE_OUT }}
+                        />
+                      ) : null}
+                      <span className="relative z-[1]">{s === "all" ? "All" : SORT_LABELS[s]}</span>
                     </button>
                   );
                 })}
+                <span className="self-center pl-1 font-mono text-[10px] tracking-[0.12em] text-zinc-400">
+                  {visibleProjects.length.toString().padStart(2, "0")} SHOWN
+                </span>
               </div>
             </div>
 
-            <LayoutGroup id="projects-sort">
-              <div className="mt-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:gap-6 lg:grid-cols-3">
-                {ranked.map(({ p, order, isMatch }) => {
-                  const cardTheme = THEMES[p.lens];
-                  return (
-                    <motion.div
-                      key={p.id}
-                      layout
-                      layoutId={`project-card-${p.id}`}
-                      style={{ order }}
-                      transition={
-                        reduce
-                          ? { duration: 0 }
-                          : { layout: { type: "spring", duration: 0.5, bounce: 0.12 } }
-                      }
-                      animate={{ opacity: isMatch ? 1 : 0.42 }}
-                      className="will-change-transform"
-                    >
+             <LayoutGroup id="projects-sort">
+               <div className="mt-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:gap-6 lg:grid-cols-3">
+                 <AnimatePresence initial={false} mode="popLayout">
+                 {visibleProjects.map((p) => {
+                   const cardTheme = THEMES[p.lens];
+                   return (
+                     <motion.div
+                       key={p.id}
+                       layout
+                       layoutId={`project-card-${p.id}`}
+                       initial={reduce ? { opacity: 0 } : { opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.98)" }}
+                       animate={{ opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }}
+                       exit={reduce ? { opacity: 0 } : { opacity: 0, transform: "translate3d(0, 10px, 0) scale(0.96)" }}
+                       transition={
+                         reduce
+                           ? { duration: 0.01 }
+                           : {
+                               layout: { type: "spring", duration: 0.5, bounce: 0.12 },
+                               opacity: { duration: 0.2, ease: EASE_OUT },
+                               transform: { duration: 0.32, ease: EASE_OUT },
+                             }
+                       }
+                       className="will-change-transform"
+                     >
                       <Link
                         href={`/projects/${p.id}`}
                         className="block"
@@ -133,13 +143,13 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
                           .filter(Boolean)
                           .join(" — ")}
                       >
-                        <article
-                          className="group overflow-hidden rounded-[20px] bg-white"
-                          style={{
-                            border: `1px solid ${isMatch ? cardTheme.border : "rgba(0,0,0,0.06)"}`,
-                            boxShadow: isMatch ? "0 8px 32px rgba(0,0,0,0.06)" : "0 4px 16px rgba(0,0,0,0.04)",
-                          }}
-                        >
+                         <article
+                           className="group overflow-hidden rounded-[20px] bg-white"
+                           style={{
+                             border: `1px solid ${cardTheme.border}`,
+                             boxShadow: "0 8px 32px rgba(0,0,0,0.06)",
+                           }}
+                         >
                         <div className="relative aspect-[4/3] overflow-hidden bg-zinc-100">
                           <CaseStudyCardMedia study={p} />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
@@ -162,11 +172,12 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
                           </div>
                         </article>
                       </Link>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </LayoutGroup>
+                     </motion.div>
+                   );
+                 })}
+                 </AnimatePresence>
+               </div>
+             </LayoutGroup>
           </div>
 
           <div className="h-px w-full bg-black/5" />
