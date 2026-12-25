@@ -167,6 +167,7 @@ function buildLensObject(
   // Keep the normalized root scale when the transition loop updates the
   // object's scale.
   cloned.userData.baseScale = k;
+  cloned.userData.modelUrl = lens.model;
   return cloned;
 }
 
@@ -184,20 +185,49 @@ function setObjectProgress(root: THREE.Object3D, p: number): void {
   });
 }
 
-function disposeBuilt(root: THREE.Object3D): void {
+function disposeBuilt(root: THREE.Object3D, releaseSourceResources = false): void {
   root.traverse((o) => {
-    const mesh = o as THREE.Mesh & { material?: THREE.Material | THREE.Material[] };
+    const mesh = o as THREE.Mesh & {
+      geometry?: THREE.BufferGeometry;
+      material?: THREE.Material | THREE.Material[];
+    };
+    if (releaseSourceResources) mesh.geometry?.dispose();
     const mats = mesh.material;
     if (!mats) return;
     for (const m of Array.isArray(mats) ? mats : [mats]) {
-      const mm = m as THREE.Material & { map?: THREE.Texture; alphaMap?: THREE.Texture };
-      if (m.userData.ownsTextures !== false) {
-        mm.map?.dispose();
-        mm.alphaMap?.dispose();
+      const mm = m as THREE.Material & Record<string, unknown>;
+      if (releaseSourceResources || m.userData.ownsTextures !== false) {
+        const textureKeys = [
+          "map",
+          "alphaMap",
+          "aoMap",
+          "emissiveMap",
+          "metalnessMap",
+          "normalMap",
+          "roughnessMap",
+        ];
+        for (const key of textureKeys) {
+          const texture = mm[key];
+          if (texture instanceof THREE.Texture) texture.dispose();
+        }
       }
       m.dispose();
     }
   });
+}
+
+/**
+ * GLTFLoader caches decoded scenes globally. Clear inactive hero models after
+ * their dissolve has finished so changing lenses does not retain every
+ * geometry and texture in GPU memory. The AI asset is shared with the footer,
+ * so it stays cached and its source buffers remain owned by that scene.
+ */
+function releaseLensObject(root: THREE.Object3D): void {
+  const modelUrl = root.userData.modelUrl;
+  const canReleaseSource =
+    typeof modelUrl === "string" && !modelUrl.includes("/models/ai-v2.glb");
+  disposeBuilt(root, canReleaseSource);
+  if (canReleaseSource) useGLTF.clear(modelUrl);
 }
 
 /** Crossfade length for both the button glow and the model transition. */
@@ -234,7 +264,7 @@ export default function EyeModel({
   const outGroup = useRef<THREE.Group>(null);
 
   const object = useMemo(
-    () => buildLensObject(scene, lens, gl.capabilities.getMaxAnisotropy()),
+    () => buildLensObject(scene, lens, Math.min(gl.capabilities.getMaxAnisotropy(), 4)),
     [gl, lens, scene],
   );
 
@@ -270,9 +300,9 @@ export default function EyeModel({
   useEffect(() => {
     const group = outGroup.current;
     return () => {
-      disposeBuilt(objectRef.current);
+      releaseLensObject(objectRef.current);
       if (group) {
-        for (const child of [...group.children]) disposeBuilt(child);
+        for (const child of [...group.children]) releaseLensObject(child);
         group.clear();
       }
     };
@@ -340,7 +370,7 @@ export default function EyeModel({
         const k = ((child.userData.k as number) ?? 1) - spf;
         if (k <= 0) {
           group.remove(child);
-          disposeBuilt(child);
+          releaseLensObject(child);
           continue;
         }
         child.userData.k = k;

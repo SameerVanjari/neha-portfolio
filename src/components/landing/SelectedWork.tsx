@@ -11,6 +11,8 @@ import {
   type CaseStudy,
 } from "@/data/case-studies";
 import { useStagger, EASE_OUT, useMotionPref } from "@/components/motion/reveal";
+import FigmaProjectThumbnail from "@/components/FigmaProjectThumbnail";
+import { FIGMA_THUMBNAIL_IDS } from "@/components/CaseStudyCardMedia";
 
 const DISPLAY = { fontFamily: "var(--font-display)" } as const;
 const BODY = { fontFamily: "var(--font-body)" } as const;
@@ -66,7 +68,9 @@ function WorkCard({
         aria-label={`${card.title}, ${card.meta}, ${card.year ?? ""}`}
       >
       <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[14px]">
-        {card.image ? (
+        {FIGMA_THUMBNAIL_IDS.has(card.id) ? (
+          <FigmaProjectThumbnail study={card} />
+        ) : card.image ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

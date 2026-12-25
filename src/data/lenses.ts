@@ -61,10 +61,9 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     headlineLead: "Designing for ",
     headlineAccent: "touch, use, and longevity.",
     subline: "Physical objects, mobile apps, and end-to-end launches.",
-    // Meshopt/WebP export of the latest 92 MB Product 2 (wood).glb source
-    // sent in WhatsApp; the authored geometry is preserved without shipping
-    // the uncompressed 96 MB master to every visitor.
-    model: "/models/product-v2.glb?version=wood-2",
+    // Meshopt/WebP export with hero-appropriate geometry and 1K textures.
+    // The original high-density source is not needed at this display size.
+    model: "/models/product-v2.glb?version=wood-3",
     portrait: "/product-design.jpeg",
     portraitAlt: "Neha Mayacharya woodworking at a bench",
     nodeEye: "/figma/timeline/product-lg.png",

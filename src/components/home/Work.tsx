@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { HomeLens, HomeLensId, HomeProject } from "@/data/lenses";
 import { LENS_ORDER, LENSES } from "@/data/lenses";
 import { Reveal } from "@/components/motion/reveal";
+import FigmaProjectThumbnail from "@/components/FigmaProjectThumbnail";
 
 type Rank = {
   lens: HomeLens;
@@ -47,7 +48,35 @@ function rankLabel(slot: Rank["slot"], index: number) {
 
 const CARD_LINK_BASE =
   "group transition-transform duration-200 ease-out hover:-translate-y-[2px]";
-const THUMB_FRAME = "rounded-[14px] border-[1.5px] border-dashed border-[rgba(180,156,255,0.35)] bg-[#1c1a45] overflow-hidden";
+const THUMB_FRAME = "relative rounded-[14px] border-[1.5px] border-dashed border-[rgba(180,156,255,0.35)] bg-[#1c1a45] overflow-hidden";
+
+const FIGMA_HOME_THUMBNAILS: Record<string, string> = {
+  "/projects/clarity": "clarity",
+  "/projects/pausa": "pausa",
+  "/projects/research-recommender": "research-recommender",
+  "/projects/visagenie": "visagenie",
+};
+
+function HomeProjectThumbnail({
+  project,
+  className = "size-full bg-[#1c1a45] object-contain",
+}: {
+  project: HomeProject;
+  className?: string;
+}) {
+  const id = FIGMA_HOME_THUMBNAILS[project.href];
+  return id ? (
+    <FigmaProjectThumbnail study={{ id }} />
+  ) : (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={project.image}
+      alt={project.imageAlt}
+      loading="lazy"
+      className={className}
+    />
+  );
+}
 
 /** Selected work (nodes 583:369–583:458) — filter, featured, cards, bridge. */
 export default function Work({
@@ -146,13 +175,7 @@ export default function Work({
             <div
               className={`aspect-[4/3] h-auto min-h-0 shrink-0 md:aspect-auto md:h-[420px] md:w-[680px] ${THUMB_FRAME}`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={rank.project.image}
-                alt={rank.project.imageAlt}
-                loading="lazy"
-                className="size-full bg-[#1c1a45] object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-              />
+              <HomeProjectThumbnail project={rank.project} />
             </div>
             <div className="flex min-w-0 flex-col items-start gap-[14px] px-1">
               <p className="home-body text-[13px] font-semibold uppercase tracking-[1.56px] text-[#b49cff]">
@@ -194,13 +217,7 @@ export default function Work({
               className={`${CARD_LINK_BASE} flex h-full flex-col gap-[14px] rounded-[20px] bg-[#121130] px-[16px] pb-[24px] pt-[16px]`}
             >
               <div className={`aspect-[3/2] h-auto min-h-0 lg:aspect-auto lg:h-[306px] ${THUMB_FRAME}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={rank.project.image}
-                  alt={rank.project.imageAlt}
-                  loading="lazy"
-                  className="size-full bg-[#1c1a45] object-contain"
-                />
+                <HomeProjectThumbnail project={rank.project} />
               </div>
               <div className="flex flex-col items-start gap-[8px] px-[8px] pt-[4px]">
                 <p className="home-body text-[13px] font-semibold tracking-[1.3px] text-[#b49cff]">
@@ -232,13 +249,7 @@ export default function Work({
                 className={`${CARD_LINK_BASE} flex items-center gap-[20px] rounded-[16px] bg-[#121130] py-[12px] pl-[12px] pr-[20px]`}
               >
                 <div className={`h-[124px] w-[208px] shrink-0 ${THUMB_FRAME}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={rank.project.image}
-                    alt={rank.project.imageAlt}
-                    loading="lazy"
-                    className="size-full bg-[#1c1a45] object-contain"
-                  />
+                  <HomeProjectThumbnail project={rank.project} />
                 </div>
                 <div className="flex min-w-0 flex-col items-start gap-[6px]">
                   <p className="home-body whitespace-nowrap text-[13px] font-semibold tracking-[1.3px] text-[#b49cff]">

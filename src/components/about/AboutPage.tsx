@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import data from "@/data/portfolio.json";
 import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
@@ -75,20 +75,132 @@ const PHOTOS = [
 ];
 
 const GALLERY_IMAGES = [
-  { src: "/about-gallery/seekers-01.jpeg", alt: "Neha speaking at the Seekers innovation event", caption: "Seekers · talk", event: "Seekers innovation event" },
-  { src: "/about-gallery/seekers-02.jpeg", alt: "Neha presenting at the Seekers innovation event", caption: "Seekers · stage", event: "Seekers innovation event" },
-  { src: "/about-gallery/mit-studio-01.jpeg", alt: "A group gathered at a design session", caption: "MIT design session · group", event: "MIT design session" },
-  { src: "/about-gallery/mit-studio-02.jpeg", alt: "A collaborative design session in progress", caption: "MIT design session · working", event: "MIT design session" },
-  { src: "/about-gallery/spatial-01.jpeg", alt: "An immersive spatial computing presentation", caption: "I.SPATIAL · presentation", event: "I.SPATIAL" },
-  { src: "/about-gallery/spatial-02.jpeg", alt: "A group at the I.SPATIAL event", caption: "I.SPATIAL · people", event: "I.SPATIAL" },
-  { src: "/about-gallery/community-01.jpeg", alt: "A community group outdoors", caption: "Community · outside", event: "Community gathering" },
-  { src: "/about-gallery/community-02.jpeg", alt: "A community event group photo", caption: "Community · together", event: "Community gathering" },
-  { src: "/about-gallery/creative-01.jpeg", alt: "A portrait study from Neha's creative archive", caption: "Creative practice · portrait", event: "Creative practice" },
-  { src: "/about-gallery/creative-02.jpeg", alt: "A collection of creative notes and references", caption: "Creative practice · notes", event: "Creative practice" },
-  { src: "/about-gallery/teaching-01.jpeg", alt: "Neha presenting to a classroom", caption: "Teaching · presenting", event: "Teaching session" },
-  { src: "/about-gallery/teaching-02.jpeg", alt: "An audience during a teaching session", caption: "Teaching · audience", event: "Teaching session" },
-  { src: "/about-gallery/immersive-01.jpeg", alt: "A group at an immersive technology event", caption: "Immersive event · group", event: "Immersive event" },
-  { src: "/about-gallery/immersive-02.jpeg", alt: "A group gathered around an immersive display", caption: "Immersive event · display", event: "Immersive event" },
+  {
+    src: "/about-gallery/seekers-01.jpeg",
+    alt: "Neha speaking at the SEEKERS 2022 innovation symposium",
+    tag: "Speaking",
+    title: "On stage at SEEKERS 2022",
+    detail: "Invited guest speaker at the Innovation & Entrepreneurship Symposium, MIT Institute of Design, Pune.",
+    rotation: "3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/seekers-02.jpeg",
+    alt: "Neha demoing VR at the SEEKERS 2022 symposium",
+    tag: "Speaking",
+    title: "Demoing VR at SEEKERS 2022",
+    detail: "A live VR demo at MIT Institute of Design, Pune.",
+    rotation: "-2.4deg",
+    offset: "22px",
+  },
+  {
+    src: "/about-gallery/teaching-01.jpeg",
+    alt: "Neha presenting an XR healthcare project",
+    tag: "Speaking",
+    title: "Showcasing XR for healthcare",
+    detail: "Presenting my healthcare XR work from Immersive.",
+    rotation: "1.8deg",
+    offset: "22px",
+  },
+  {
+    src: "/about-gallery/teaching-02.jpeg",
+    alt: "A lecture at Neha's old college",
+    tag: "Teaching",
+    title: "Guest lecture at my old college",
+    detail: "N.D.M.V.P. College of Architecture and Center for Design, Nashik, where I studied.",
+    rotation: "-3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/creative-01.jpeg",
+    alt: "A drawing made by a student during a lecture",
+    tag: "Teaching",
+    title: "Drawn by a student, mid-lecture",
+    detail: "Sketched while I taught data visualization live, August 2024.",
+    rotation: "2.4deg",
+    offset: "-22px",
+  },
+  {
+    src: "/about-gallery/creative-02.jpeg",
+    alt: "Messages from students after a data visualization module",
+    tag: "Teaching",
+    title: "One week, one virtual classroom",
+    detail: "A week-long online course in data visualization for Immersive Media Design students, MIT Institute of Design, Pune.",
+    rotation: "-1.6deg",
+    offset: "-22px",
+  },
+  {
+    src: "/about-gallery/community-02.jpeg",
+    alt: "Students and collaborators in a design session",
+    tag: "Teaching",
+    title: "What my students said",
+    detail: "Messages after the data visualization module, Immersive Media Design batch of 2024–26.",
+    rotation: "3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/mit-studio-02.jpeg",
+    alt: "A session with the Board of Studies",
+    tag: "Curriculum",
+    title: "In session with the Board of Studies",
+    detail: "I'm a Board of Studies member for Immersive Media Design at MIT Institute of Design, Pune.",
+    rotation: "-2.4deg",
+    offset: "22px",
+  },
+  {
+    src: "/about-gallery/mit-studio-01.jpeg",
+    alt: "Neha with the Board of Studies team",
+    tag: "Curriculum",
+    title: "Board of Studies, 2024",
+    detail: "With my fellow board members at MIT Institute of Design, Pune.",
+    rotation: "1.8deg",
+    offset: "22px",
+  },
+  {
+    src: "/about-gallery/immersive-01.jpeg",
+    alt: "Volunteering with the North Carolina XR community",
+    tag: "Community",
+    title: "Volunteering with NCXR",
+    detail: "XR Show & Tell with the North Carolina XR community.",
+    rotation: "-3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/immersive-02.jpeg",
+    alt: "The North Carolina XR community at a holiday event",
+    tag: "Community",
+    title: "NCXR holiday event, 2025",
+    detail: "Closing the year with the North Carolina XR community.",
+    rotation: "2.4deg",
+    offset: "-22px",
+  },
+  {
+    src: "/about-gallery/spatial-02.jpeg",
+    alt: "Volunteering at AWE USA 2026",
+    tag: "Community",
+    title: "Volunteering at AWE USA 2026",
+    detail: "The XR and AI conference in Long Beach, California.",
+    rotation: "-1.6deg",
+    offset: "-22px",
+  },
+  {
+    src: "/about-gallery/spatial-01.jpeg",
+    alt: "I, Spatial at AWE USA 2026",
+    tag: "Community",
+    title: "I, Spatial",
+    detail: "The theme of AWE USA 2026, June 15–18: humans empowered by spatial AI.",
+    rotation: "3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/community-01.jpeg",
+    alt: "The crew of a short film",
+    tag: "Off screen",
+    title: "On set for a short film",
+    detail: "Part of the crew on It Holds Me.",
+    rotation: "-2.4deg",
+    offset: "22px",
+  },
 ] as const;
 
 const PROCESS = [
@@ -242,213 +354,239 @@ function PhotoStrip() {
   );
 }
 
-function FilmstripCanvas({ reduce }: { reduce: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [visible, setVisible] = useState(false);
-  const pausedRef = useRef(false);
-  const speedControlRef = useRef<(speed: number) => void>(() => undefined);
-
-  const resumeFilmstrip = useCallback(() => {
-    pausedRef.current = false;
-    speedControlRef.current(reduce ? 0 : 1.2);
-    setSelectedIndex(null);
-  }, [reduce]);
-
-  useEffect(() => {
-    if (selectedIndex === null) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") resumeFilmstrip();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [resumeFilmstrip, selectedIndex]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { rootMargin: "240px" },
+function GalleryIcon({ icon }: { icon: "close" | "previous" | "next" }) {
+  if (icon === "close") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m7 7 10 10M17 7 7 17" />
+      </svg>
     );
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !visible) return;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    const images = GALLERY_IMAGES.map((item) => {
-      const image = new window.Image();
-      image.src = item.src;
-      return image;
-    });
-    let raf = 0;
-    let frame = 0;
-    let autoOffset = 0;
-    let speed = reduce ? 0 : 1.2;
-    let targetSpeed = reduce ? 0 : 1.2;
-    const hitTargets: Array<{ index: number; x: number; y: number; radius: number }> = [];
-    speedControlRef.current = (nextSpeed) => {
-      targetSpeed = nextSpeed;
-    };
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const ratio = window.devicePixelRatio || 1;
-      canvas.width = rect.width * ratio;
-      canvas.height = rect.height * ratio;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    resize();
-
-    const onEnter = () => {
-      if (!reduce && !pausedRef.current) targetSpeed = 0.6;
-    };
-    const reset = () => {
-      if (!reduce && !pausedRef.current) targetSpeed = 1.2;
-    };
-    const onClick = (event: MouseEvent) => {
-      if (reduce) return;
-      const rect = canvas.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      const target = [...hitTargets].reverse().find((item) => Math.hypot(item.x - x, item.y - y) < item.radius);
-      if (target) {
-        pausedRef.current = true;
-        targetSpeed = 0;
-        setSelectedIndex(target.index);
-      }
-    };
-    canvas.addEventListener("pointerenter", onEnter);
-    canvas.addEventListener("pointerleave", reset);
-    canvas.addEventListener("click", onClick);
-
-    const draw = () => {
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
-      context.clearRect(0, 0, width, height);
-      const cardWidth = Math.min(290, width * 0.28);
-      const imageHeight = cardWidth * 0.7;
-      const captionHeight = 42;
-      const cardHeight = imageHeight + captionHeight;
-      const spacing = cardWidth * 0.72;
-      const cycle = images.length * spacing;
-      speed += (targetSpeed - speed) * (reduce ? 1 : 0.08);
-      if (!reduce) autoOffset = (autoOffset + speed) % cycle;
-      const time = reduce ? 0 : frame * 0.012;
-      const center = (images.length - 1) / 2;
-      hitTargets.length = 0;
-
-      images.forEach((image, index) => {
-        const relative = index - center;
-        if (!image.complete) return;
-        const baseX = width / 2 + relative * spacing + autoOffset;
-        for (let copy = -2; copy <= 2; copy += 1) {
-          const lane = relative + copy * images.length;
-          const x = baseX + copy * cycle;
-          if (x < -cardWidth || x > width + cardWidth) continue;
-          const wave = Math.sin(lane * 0.72 + time) * Math.min(56, height * 0.12);
-          const depth = Math.cos(lane * 0.48 + time) * 0.12;
-          const scale = 1 - Math.min(Math.abs(lane) * 0.055, 0.28);
-          const rotation = lane * -0.035 + Math.cos(lane * 0.5 + time) * 0.035;
-          const y = height / 2 + wave;
-          context.save();
-          context.translate(x, y);
-          context.rotate(rotation);
-          context.scale(scale, scale * (1 + depth * 0.18));
-          context.shadowColor = "rgba(0, 0, 0, 0.28)";
-          context.shadowBlur = 22;
-          context.shadowOffsetY = 14;
-          context.fillStyle = "#f4f0e7";
-          context.fillRect(-cardWidth / 2 - 8, -cardHeight / 2 - 8, cardWidth + 16, cardHeight + 16);
-          context.shadowColor = "transparent";
-          context.drawImage(image, -cardWidth / 2, -cardHeight / 2, cardWidth, imageHeight);
-          context.textAlign = "center";
-          context.textBaseline = "alphabetic";
-          context.fillStyle = "#6f5c46";
-          context.font = "600 9px 'Instrument Sans', sans-serif";
-          context.fillText(GALLERY_IMAGES[index].event.toUpperCase(), 0, -cardHeight / 2 + imageHeight + 17, cardWidth - 18);
-          context.fillStyle = "#30291f";
-          context.font = "italic 15px Newsreader, serif";
-          context.fillText(GALLERY_IMAGES[index].caption, 0, -cardHeight / 2 + imageHeight + 34, cardWidth - 18);
-          context.restore();
-          hitTargets.push({ index, x, y, radius: Math.max(cardWidth, cardHeight) * scale * 0.58 });
-        }
-      });
-
-      frame += 1;
-      if (!reduce) raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
-      speedControlRef.current = () => undefined;
-      canvas.removeEventListener("pointerenter", onEnter);
-      canvas.removeEventListener("pointerleave", reset);
-      canvas.removeEventListener("click", onClick);
-    };
-  }, [reduce, visible]);
-
-  const selectedImage = selectedIndex === null ? null : GALLERY_IMAGES[selectedIndex];
+  }
 
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="about-filmstrip-canvas"
-        role="button"
-        tabIndex={0}
-        aria-label="Perspective ribbon filmstrip. Click an image to enlarge it."
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            pausedRef.current = true;
-            speedControlRef.current(0);
-            setSelectedIndex(Math.floor(GALLERY_IMAGES.length / 2));
-          }
-        }}
-      />
-      {selectedImage && typeof document !== "undefined" && createPortal(
-        <div className="about-filmstrip-lightbox" role="dialog" aria-modal="true" aria-label={selectedImage.caption} onClick={resumeFilmstrip}>
-          <div className="about-filmstrip-lightbox-stage" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className="about-filmstrip-lightbox-close" onClick={resumeFilmstrip} aria-label="Close image">×</button>
-            <div className="about-filmstrip-lightbox-photo">
-              <Image src={selectedImage.src} alt={selectedImage.alt} fill sizes="min(88vw, 1060px)" />
-            </div>
-            <div className="about-filmstrip-lightbox-caption">
-              <span>{selectedImage.event}</span>
-              <strong>{selectedImage.caption}</strong>
-            </div>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={icon === "previous" ? "m14.5 5-7 7 7 7" : "m9.5 5 7 7-7 7"} />
+    </svg>
+  );
+}
+
+function GalleryCard({
+  photo,
+  index,
+  onOpen,
+}: {
+  photo: (typeof GALLERY_IMAGES)[number];
+  index: number;
+  onOpen: (index: number) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="about-gallery-card"
+      style={{
+        "--gallery-rotation": photo.rotation,
+        "--gallery-offset": photo.offset,
+      } as CSSProperties}
+      onClick={() => onOpen(index)}
+      aria-label={`Open ${photo.title}`}
+    >
+      <span className="about-gallery-card-image">
+        <Image src={photo.src} alt={photo.alt} fill sizes="276px" />
+      </span>
+      <span className="about-gallery-card-caption">
+        <span className="about-gallery-card-tag">{photo.tag}</span>
+        <strong>{photo.title}</strong>
+      </span>
+    </button>
+  );
+}
+
+function GalleryRail({ onOpen }: { onOpen: (index: number) => void }) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef({ active: false, startX: 0, startScrollLeft: 0 });
+  const suppressClickRef = useRef(false);
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const rail = railRef.current;
+    if (!rail) return;
+    dragRef.current = {
+      active: true,
+      startX: event.clientX,
+      startScrollLeft: rail.scrollLeft,
+    };
+    suppressClickRef.current = false;
+    if (event.pointerType === "touch") rail.setPointerCapture(event.pointerId);
+    rail.dataset.dragging = "true";
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rail = railRef.current;
+    const drag = dragRef.current;
+    if (!rail || !drag.active) return;
+    const delta = event.clientX - drag.startX;
+    if (Math.abs(delta) > 5) suppressClickRef.current = true;
+    if (suppressClickRef.current && !rail.hasPointerCapture(event.pointerId)) {
+      rail.setPointerCapture(event.pointerId);
+    }
+    rail.scrollLeft = drag.startScrollLeft - delta;
+  };
+
+  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rail = railRef.current;
+    if (!rail || !dragRef.current.active) return;
+    dragRef.current.active = false;
+    rail.dataset.dragging = "false";
+    if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
+  };
+
+  const handleCardClick = (index: number) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    onOpen(index);
+  };
+
+  return (
+    <div
+      ref={railRef}
+      className="about-gallery-rail"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
+      <div className="about-gallery-track">
+        {GALLERY_IMAGES.map((photo, index) => (
+          <GalleryCard key={photo.src} photo={photo} index={index} onOpen={handleCardClick} />
+        ))}
+        <span className="about-gallery-end-space" aria-hidden />
+      </div>
+    </div>
+  );
+}
+
+function GalleryViewer({
+  photo,
+  index,
+  onClose,
+  onStep,
+}: {
+  photo: (typeof GALLERY_IMAGES)[number];
+  index: number;
+  onClose: () => void;
+  onStep: (direction: -1 | 1) => void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const scrollY = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyStyles = {
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+    };
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    closeRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowLeft") onStep(-1);
+      if (event.key === "ArrowRight") onStep(1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyStyles.overflow;
+      body.style.position = previousBodyStyles.position;
+      body.style.top = previousBodyStyles.top;
+      body.style.width = previousBodyStyles.width;
+      window.scrollTo(0, scrollY);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose, onStep]);
+
+  return (
+    <div className="about-gallery-viewer" role="dialog" aria-modal="true" aria-labelledby="gallery-viewer-title">
+      <button type="button" className="about-gallery-viewer-backdrop" onClick={onClose} aria-label="Close photo viewer" />
+      <div className="about-gallery-viewer-layout">
+        <div
+          className="about-gallery-viewer-photo"
+        >
+          <Image src={photo.src} alt={photo.alt} fill sizes="min(70vw, 900px)" priority />
+        </div>
+        <div className="about-gallery-viewer-info">
+          <div className="about-gallery-viewer-copy">
+            <span>{photo.tag}</span>
+            <h2 id="gallery-viewer-title">{photo.title}</h2>
+            <p>{photo.detail}</p>
           </div>
-        </div>,
-        document.body,
-      )}
-    </>
+          <div className="about-gallery-viewer-controls">
+            <button type="button" className="about-gallery-viewer-button" onClick={() => onStep(-1)} aria-label="Previous photo">
+              <GalleryIcon icon="previous" />
+            </button>
+            <span>{index + 1} of {GALLERY_IMAGES.length}</span>
+            <button type="button" className="about-gallery-viewer-button" onClick={() => onStep(1)} aria-label="Next photo">
+              <GalleryIcon icon="next" />
+            </button>
+          </div>
+        </div>
+        <button ref={closeRef} type="button" className="about-gallery-viewer-close about-gallery-viewer-button" onClick={onClose} aria-label="Close photo viewer">
+          <GalleryIcon icon="close" />
+        </button>
+      </div>
+    </div>
   );
 }
 
 function AboutGallery() {
-  const reduce = useMotionPref();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const openViewer = useCallback((index: number) => {
+    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSelectedIndex(index);
+  }, []);
+  const closeViewer = useCallback(() => {
+    setSelectedIndex(null);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  }, []);
+  const stepViewer = useCallback((direction: -1 | 1) => {
+    setSelectedIndex((current) => {
+      if (current === null) return current;
+      return (current + direction + GALLERY_IMAGES.length) % GALLERY_IMAGES.length;
+    });
+  }, []);
+  const selectedPhoto = selectedIndex === null ? null : GALLERY_IMAGES[selectedIndex];
 
   return (
-    <section className="about-gallery-section about-container" aria-labelledby="gallery-title">
-      <div className="about-gallery-heading">
-        <div>
-          <p className="about-eyebrow">Outside the interface</p>
-          <h2 id="gallery-title">A life made of details</h2>
-          <p>Studies, places, and small rituals that keep the work curious.</p>
-        </div>
+    <section className="about-gallery-section" aria-labelledby="gallery-title">
+      <div className="about-gallery-heading about-container">
+        <p className="about-eyebrow">Outside the interface</p>
+        <h2 id="gallery-title">A life made of details</h2>
+        <p>Teaching, speaking, and building community around design and XR.</p>
       </div>
-      <div className="about-gallery-view about-gallery-view-filmstrip">
-        <FilmstripCanvas reduce={reduce} />
+      <GalleryRail onOpen={openViewer} />
+      <div className="about-gallery-meta about-container">
+        <span>Scroll or drag sideways. Click a photo to open it.</span>
+        <span>{GALLERY_IMAGES.length} photos</span>
       </div>
+      {selectedPhoto && typeof document !== "undefined" && createPortal(
+        <GalleryViewer
+          photo={selectedPhoto}
+          index={selectedIndex ?? 0}
+          onClose={closeViewer}
+          onStep={stepViewer}
+        />,
+        document.body,
+      )}
     </section>
   );
 }
