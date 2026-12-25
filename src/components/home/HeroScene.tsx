@@ -55,7 +55,7 @@ export default function HeroScene({
 }) {
   const reduce = useMotionPref();
   const backgroundPointer = useRef({ x: 0, y: 0 });
-  const modelPointer = useRef({ x: 0, active: false });
+  const modelPointer = useRef({ x: 0, y: 0, active: false });
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [visible, setVisible] = useState(true);
@@ -138,39 +138,40 @@ export default function HeroScene({
       }
 
       const anchor = anchorRef.current?.getBoundingClientRect();
-      const onRightSide = e.clientX >= window.innerWidth * 0.6;
       let inModelCircle = false;
       let centerX = window.innerWidth * 0.78;
+      let centerY = window.innerHeight * 0.5;
+      let modelRadius = Math.max(window.innerWidth, window.innerHeight) * 0.32;
 
       if (anchor) {
         centerX = anchor.left + anchor.width / 2;
-        const centerY = anchor.top + anchor.height / 2;
-        const radius = Math.max(anchor.width, anchor.height) * 0.82;
-        const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
-        const insideModel =
-          e.clientX >= anchor.left &&
-          e.clientX <= anchor.right &&
-          e.clientY >= anchor.top &&
-          e.clientY <= anchor.bottom;
-        inModelCircle = !insideModel && distance <= radius;
+        centerY = anchor.top + anchor.height / 2;
+        modelRadius = Math.max(anchor.width, anchor.height) * 0.82;
+        inModelCircle =
+          Math.hypot(e.clientX - centerX, e.clientY - centerY) <= modelRadius;
       }
 
-      const active = insideSection && (onRightSide || inModelCircle);
+      // Treat the model and its surrounding hover halo as one circular control.
+      // This keeps the interaction from spilling across the whole right half
+      // of the hero and gives it the same two-axis feel as the footer orb.
+      const active = insideSection && inModelCircle;
       modelPointer.current.active = active;
       if (!active) {
         modelPointer.current.x = 0;
+        modelPointer.current.y = 0;
         return;
       }
 
-      // Only the horizontal cursor distance drives the model. Vertical cursor
-      // movement is intentionally ignored.
-      const responseRange = Math.max(window.innerWidth * 0.22, anchor?.width ?? 0);
-      modelPointer.current.x = Math.max(-1, Math.min(1, (e.clientX - centerX) / responseRange));
+      modelPointer.current.x = Math.max(-1, Math.min(1, (e.clientX - centerX) / modelRadius));
+      // CSS screen Y maps directly to the model pitch: above the model makes
+      // it look up toward the cursor instead of pitching away from it.
+      modelPointer.current.y = Math.max(-1, Math.min(1, (e.clientY - centerY) / modelRadius));
     };
     const reset = () => {
       backgroundPointer.current.x = 0;
       backgroundPointer.current.y = 0;
       modelPointer.current.x = 0;
+      modelPointer.current.y = 0;
       modelPointer.current.active = false;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -195,12 +196,12 @@ export default function HeroScene({
       {sceneStarted && webglAvailable && (
         <Canvas
           camera={{ position: [0, 0, 5], fov: 35 }}
-          dpr={[0.75, 1.25]}
+          dpr={[1, 2]}
           gl={{
-            antialias: false,
+            antialias: true,
             alpha: true,
             failIfMajorPerformanceCaveat: false,
-            powerPreference: "default",
+            powerPreference: "high-performance",
           }}
           frameloop={reduce || !visible ? "demand" : "always"}
           onCreated={({ gl }) => {

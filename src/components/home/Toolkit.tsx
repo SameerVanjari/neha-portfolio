@@ -54,7 +54,11 @@ export default function Toolkit({ lens }: { lens: HomeLens }) {
       </Reveal>
 
       <Reveal delay={0.1}>
-        <div className="scrollbar-none w-full min-w-0 overflow-x-auto pb-[8px]">
+        <div
+          className="home-toolkit-scroll scrollbar-none w-full min-w-0 overflow-x-auto pb-[8px]"
+          tabIndex={0}
+          aria-label="Toolkit grid; scroll horizontally to explore all tools"
+        >
           <div className="min-w-[1176px]">
           {/* Group labels (node 525:214) */}
           <div className="grid grid-cols-8 gap-[10px]">

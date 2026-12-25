@@ -144,14 +144,14 @@ export default function Work({
             className="group flex flex-col gap-[24px] rounded-[24px] bg-[#121130] pb-[28px] pl-[20px] pt-[20px] md:flex-row md:items-center md:gap-[40px] md:pb-[20px] md:pr-[40px]"
           >
             <div
-              className={`h-[420px] shrink-0 md:w-[680px] ${THUMB_FRAME}`}
+              className={`aspect-[4/3] h-auto min-h-0 shrink-0 md:aspect-auto md:h-[420px] md:w-[680px] ${THUMB_FRAME}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={rank.project.image}
                 alt={rank.project.imageAlt}
                 loading="lazy"
-                className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                className="size-full bg-[#1c1a45] object-contain transition-transform duration-500 group-hover:scale-[1.02]"
               />
             </div>
             <div className="flex min-w-0 flex-col items-start gap-[14px] px-1">
@@ -193,13 +193,13 @@ export default function Work({
               href={rank.project.href}
               className={`${CARD_LINK_BASE} flex h-full flex-col gap-[14px] rounded-[20px] bg-[#121130] px-[16px] pb-[24px] pt-[16px]`}
             >
-              <div className={`h-[306px] ${THUMB_FRAME}`}>
+              <div className={`aspect-[3/2] h-auto min-h-0 lg:aspect-auto lg:h-[306px] ${THUMB_FRAME}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={rank.project.image}
                   alt={rank.project.imageAlt}
                   loading="lazy"
-                  className="size-full object-cover"
+                  className="size-full bg-[#1c1a45] object-contain"
                 />
               </div>
               <div className="flex flex-col items-start gap-[8px] px-[8px] pt-[4px]">
@@ -237,7 +237,7 @@ export default function Work({
                     src={rank.project.image}
                     alt={rank.project.imageAlt}
                     loading="lazy"
-                    className="size-full object-cover"
+                    className="size-full bg-[#1c1a45] object-contain"
                   />
                 </div>
                 <div className="flex min-w-0 flex-col items-start gap-[6px]">

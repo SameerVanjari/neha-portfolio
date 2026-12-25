@@ -13,9 +13,10 @@ import { useMotionPref } from "@/components/motion/reveal";
  * root transform, anchors the mesh to its layout slot and runs the dissolve.
  */
 
-type PointerRef = { current: { x: number; active: boolean } };
+type PointerRef = { current: { x: number; y: number; active: boolean } };
 
 const MAX_YAW = THREE.MathUtils.degToRad(50);
+const MAX_PITCH = THREE.MathUtils.degToRad(16);
 const REST_YAW = -0.35; // static three-quarter view when motion is reduced
 const HOVER_EXIT_DELAY = 0.48;
 const STIFFNESS = 52;
@@ -51,7 +52,10 @@ float dNoise(vec3 p) {
 const DISSOLVE_FRAG_BODY = /* glsl */ `
 float dBand = dot(normalize(vDPos), vec3(0.42, 0.82, 0.39)) * 0.85 + (dNoise(vDPos * 5.5) - 0.5) * 0.9;
 float dVis = 1.35 - uProgress * 3.1;
-float dEdge = smoothstep(0.2, 0.0, abs(dVis - dBand));
+// The frontier glow is only meaningful during a transition. Without this
+// gate, the high end of the noise field creates stray accent specks on an
+// otherwise settled model when uProgress is 0.
+float dEdge = smoothstep(0.2, 0.0, abs(dVis - dBand)) * smoothstep(0.0, 0.08, uProgress);
 gl_FragColor.rgb += uAccent * dEdge;
 if (dBand >= dVis) discard;
 `;
@@ -85,7 +89,21 @@ function attachDissolve(material: THREE.Material, accent: string): void {
 
 /* ---- model --------------------------------------------------------------- */
 
-function cloneLensMaterial(material: THREE.Material, accent: string): THREE.Material {
+function tuneLensTexture(texture: THREE.Texture | null | undefined, maxAnisotropy: number): void {
+  if (!texture) return;
+  texture.anisotropy = Math.min(maxAnisotropy, 16);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+}
+
+function cloneLensMaterial(
+  material: THREE.Material,
+  accent: string,
+  isProduct: boolean,
+  maxAnisotropy: number,
+): THREE.Material {
   const cloned = material.clone();
   // The GLB loader owns the embedded textures and disposes them with the
   // cached scene. Keep them alive when a lens transition disposes this clone.
@@ -93,12 +111,36 @@ function cloneLensMaterial(material: THREE.Material, accent: string): THREE.Mate
   cloned.side = THREE.DoubleSide;
   cloned.transparent = false;
   cloned.depthWrite = true;
+  const pbr = cloned as THREE.MeshStandardMaterial;
+  tuneLensTexture(pbr.map, maxAnisotropy);
+  tuneLensTexture(pbr.normalMap, maxAnisotropy);
+  tuneLensTexture(pbr.roughnessMap, maxAnisotropy);
+  tuneLensTexture(pbr.metalnessMap, maxAnisotropy);
+  tuneLensTexture(pbr.aoMap, maxAnisotropy);
+  tuneLensTexture(pbr.emissiveMap, maxAnisotropy);
+  if (pbr.map) pbr.map.colorSpace = THREE.SRGBColorSpace;
+
+  if (isProduct) {
+    // The packed PBR map's roughness variation creates pinpoint highlights
+    // across the wood at hero scale. Keep the wood grain and normal detail,
+    // but give the sculpture one consistent matte surface response.
+    pbr.metalnessMap = null;
+    pbr.roughnessMap = null;
+    pbr.metalness = 0;
+    pbr.roughness = 0.84;
+    pbr.normalScale.setScalar(0.5);
+    pbr.needsUpdate = true;
+  }
   attachDissolve(cloned, accent);
   return cloned;
 }
 
 /** Built per lens and owned by the caller — dispose via disposeBuilt. */
-function buildLensObject(scene: THREE.Object3D, lens: HomeLens): THREE.Object3D {
+function buildLensObject(
+  scene: THREE.Object3D,
+  lens: HomeLens,
+  maxAnisotropy: number,
+): THREE.Object3D {
   const cloned = scene.clone(true);
   cloned.scale.setScalar(1);
   cloned.position.set(0, 0, 0);
@@ -117,8 +159,8 @@ function buildLensObject(scene: THREE.Object3D, lens: HomeLens): THREE.Object3D 
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || !mesh.material) return;
     mesh.material = Array.isArray(mesh.material)
-      ? mesh.material.map((m) => cloneLensMaterial(m, lens.accent))
-      : cloneLensMaterial(mesh.material, lens.accent);
+      ? mesh.material.map((m) => cloneLensMaterial(m, lens.accent, lens.id === "product", maxAnisotropy))
+      : cloneLensMaterial(mesh.material, lens.accent, lens.id === "product", maxAnisotropy);
     mesh.renderOrder = 2;
   });
 
@@ -180,12 +222,21 @@ export default function EyeModel({
   const turn = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
   const yawVelocity = useRef(0);
-  const hoverRelease = useRef({ lastYaw: 0, elapsed: 0, wasActive: false });
+  const hoverRelease = useRef({
+    lastYaw: 0,
+    lastPitch: 0,
+    elapsed: 0,
+    wasActive: false,
+  });
+  const pitchVelocity = useRef(0);
   const targetPos = useRef(new THREE.Vector3());
   const targetScale = useRef(0.6);
   const outGroup = useRef<THREE.Group>(null);
 
-  const object = useMemo(() => buildLensObject(scene, lens), [scene, lens]);
+  const object = useMemo(
+    () => buildLensObject(scene, lens, gl.capabilities.getMaxAnisotropy()),
+    [gl, lens, scene],
+  );
 
   // Lens crossfade: on change, the previous build moves into `outGroup` and
   // dissolves out while the new one reforms.
@@ -311,17 +362,23 @@ export default function EyeModel({
       if (outGroup.current) outGroup.current.rotation.y = REST_YAW;
       if (tilt.current) tilt.current.rotation.set(0, 0, 0);
       yawVelocity.current = 0;
-      hoverRelease.current = { lastYaw: 0, elapsed: 0, wasActive: false };
+      hoverRelease.current = {
+        lastYaw: 0,
+        lastPitch: 0,
+        elapsed: 0,
+        wasActive: false,
+      };
+      pitchVelocity.current = 0;
       return;
     }
 
-    // Hover is constrained to horizontal yaw. HeroScene gates the pointer to
-    // the right-side / model halo zone before it reaches this spring. On exit,
-    // hold the last target briefly so the model does not snap back the instant
-    // the cursor crosses the interaction boundary.
+    // HeroScene gates the pointer to the circular model halo before it reaches
+    // this spring. On exit, hold the last target briefly so the model does not
+    // snap back the instant the cursor crosses the interaction boundary.
     if (tilt.current) {
       if (pointer.current.active) {
         hoverRelease.current.lastYaw = pointer.current.x * MAX_YAW;
+        hoverRelease.current.lastPitch = pointer.current.y * MAX_PITCH;
         hoverRelease.current.elapsed = 0;
         hoverRelease.current.wasActive = true;
       } else if (hoverRelease.current.wasActive) {
@@ -333,9 +390,15 @@ export default function EyeModel({
       if (!holdingLastYaw) hoverRelease.current.wasActive = false;
 
       const targetYaw = holdingLastYaw ? hoverRelease.current.lastYaw : 0;
+      const targetPitch = holdingLastYaw ? hoverRelease.current.lastPitch : 0;
       const acceleration = STIFFNESS * (targetYaw - tilt.current.rotation.y) - DAMPING * yawVelocity.current;
+      const pitchAcceleration =
+        STIFFNESS * (targetPitch - tilt.current.rotation.x) -
+        DAMPING * pitchVelocity.current;
       yawVelocity.current += acceleration * dt;
+      pitchVelocity.current += pitchAcceleration * dt;
       tilt.current.rotation.y += yawVelocity.current * dt;
+      tilt.current.rotation.x += pitchVelocity.current * dt;
       if (outGroup.current) outGroup.current.rotation.y = REST_YAW;
     }
   });

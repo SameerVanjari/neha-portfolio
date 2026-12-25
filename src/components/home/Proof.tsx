@@ -1,36 +1,44 @@
-import { CLIENTS, RECOGNITION } from "@/data/lenses";
+import { CLIENTS } from "@/data/lenses";
 import { Reveal } from "@/components/motion/reveal";
 
-/** Proof band (node 583:343) — clients row + recognition chips. */
+/** Proof band (node 583:343) — clients and collaborators roster. */
 export default function Proof() {
+  const clientSet = (
+    <ul className="home-client-loop-set" role="list">
+      {CLIENTS.map((client) => (
+        <li key={client} className="home-client-loop-item">
+          {client}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <section
-      aria-label="Clients and recognition"
-      className="flex flex-col gap-[18px] px-6 pb-[28px] pt-[8px] lg:px-[132px]"
+      aria-label="Clients and collaborators"
+      className="flex flex-col gap-[24px] px-6 pb-[56px] pt-[32px] lg:px-[132px] lg:pb-[72px] lg:pt-[40px]"
     >
       <Reveal className="home-body text-[12px] font-medium uppercase tracking-[2.16px] text-[#8e8bb3]">
         Clients &amp; collaborators
       </Reveal>
 
-      <Reveal delay={0.04} className="home-body flex flex-wrap items-center justify-between gap-x-[24px] gap-y-[12px] text-[14px] font-semibold uppercase tracking-[1.68px] text-[#aba8cc]">
-        {CLIENTS.map((c) => (
-          <span key={c}>{c}</span>
-        ))}
-      </Reveal>
-
-      <Reveal delay={0.08} className="hidden lg:block">
-        <div className="flex flex-wrap items-start gap-[12px]">
-          {RECOGNITION.map((r) => (
-            <span
-              key={r}
-              className="home-body inline-flex items-center gap-[8px] rounded-full border border-[#1c1a45] bg-[#0e0d22] px-[16px] py-[9px] text-[14px] font-medium text-[#f3f1ff]"
-            >
-              <span aria-hidden className="size-[6px] rounded-full bg-[#b49cff]" />
-              {r}
-            </span>
-          ))}
+      <Reveal delay={0.04}>
+        <div
+          className="home-client-loop"
+          style={{ "--home-client-sets": 4 } as React.CSSProperties}
+          aria-label="Clients and collaborators"
+        >
+          <div className="home-client-loop-track">
+            {clientSet}
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} aria-hidden="true">
+                {clientSet}
+              </div>
+            ))}
+          </div>
         </div>
       </Reveal>
+
     </section>
   );
 }

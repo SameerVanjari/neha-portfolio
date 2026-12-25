@@ -1729,8 +1729,60 @@ button:focus-visible {
 .home-body {
   font-family: var(--font-instrument), system-ui, sans-serif;
 }
-.footer-ai-model { position: absolute; top: 33px; right: 132px; display: none; width: 200px; height: 200px; cursor: pointer; pointer-events: auto; transform: scale(1); transform-origin: center; transition: transform 240ms var(--ease-out); }
-.footer-ai-model canvas, .footer-ai-model img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* Homepage proof roster: the full client list stays discoverable without
+   forcing a dense row of tiny labels. The duplicated track makes the loop
+   seamless; it pauses while the visitor reads or focuses a name. */
+.home-client-loop {
+  --home-client-gap: 40px;
+  --home-client-duration: 30s;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+.home-client-loop-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: home-client-loop var(--home-client-duration) linear infinite;
+}
+.home-client-loop-track > div,
+.home-client-loop-set {
+  display: flex;
+  align-items: center;
+  gap: var(--home-client-gap);
+  padding-inline-end: var(--home-client-gap);
+  margin: 0;
+  list-style: none;
+}
+.home-client-loop-item {
+  flex: 0 0 auto;
+  color: var(--home-body);
+  font-family: var(--font-instrument), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.home-client-loop:hover .home-client-loop-track,
+.home-client-loop:focus-within .home-client-loop-track {
+  animation-play-state: paused;
+}
+@keyframes home-client-loop {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% / var(--home-client-sets, 4))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-client-loop-track { animation: none; }
+  .home-client-loop-track > div[aria-hidden="true"] { display: none; }
+  .home-client-loop { -webkit-mask-image: none; mask-image: none; }
+}
+.footer-ai-model { position: absolute; top: 3px; right: 102px; display: none; width: 260px; height: 260px; cursor: pointer; pointer-events: auto; transform: scale(1); transform-origin: center; transition: transform 240ms var(--ease-out); }
+.footer-ai-model canvas, .footer-ai-model img { position: absolute; inset: 30px; display: block; width: calc(100% - 60px); height: calc(100% - 60px); object-fit: contain; }
 @media (hover: hover) and (pointer: fine) {
   .footer-ai-model:hover { transform: scale(1.06); }
 }
