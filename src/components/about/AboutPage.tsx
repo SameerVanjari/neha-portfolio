@@ -12,53 +12,86 @@ import { LENSES } from "@/data/lenses";
 import { useMotionPref } from "@/components/motion/reveal";
 import SkillsGravity from "@/components/about/SkillsGravity";
 
-type HighlightId = "systems" | "years" | "products" | "sectors" | "ai" | "xr" | "retail" | "degree";
+type HighlightId = "years" | "products" | "ai" | "xr" | "retail" | "degree";
 type FilterId = "all" | "product" | "ux" | "xr" | "ai";
 
-const HIGHLIGHTS: Record<HighlightId, { label: string; title: string; body: string }> = {
-  systems: {
-    label: "From the paragraph",
-    title: "Intelligent systems and spatial computing",
-    body: "The thread running through Neha's work: make complex systems legible, useful, and human to use.",
-  },
+type Highlight = {
+  quote: string;
+  title: string;
+  rows: readonly (readonly [string, string])[];
+  cta: string;
+};
+
+const HIGHLIGHTS: Record<HighlightId, Highlight> = {
   years: {
-    label: "From the paragraph",
-    title: "2019 -> today",
-    body: "Six years moving between product design, immersive experiences, research, and emerging technology.",
+    quote: "6+ years",
+    title: "2019 → today",
+    rows: [
+      ["2019 · Immertive", "VR for healthcare"],
+      ["2019–20 · Inspirit VR", "VR STEM designer & developer, 35% comprehension lift"],
+      ["2020–23 · Cemtrex", "Immersive experience designer for TD Bank, Richemont, Vicon"],
+      ["2023–24 · CXR Agency", "Lead immersive designer for Millennium, TD WebAR, Kraken"],
+      ["2024 · Chatoor.ai", "Product design consultant, fintech dashboards"],
+      ["2024–26 · Study", "Master of Science in Artificial Intelligence"],
+      ["Now", "VR and AI training design"],
+    ],
+    cta: "See full experience ↓",
   },
   products: {
-    label: "From the paragraph",
-    title: "20+ digital products",
-    body: "Products shipped across dashboards, education tools, conversational interfaces, and spatial experiences.",
-  },
-  sectors: {
-    label: "From the paragraph",
-    title: "Healthcare, enterprise, and education",
-    body: "Domains where clarity matters: from VR therapy and STEM learning to financial and enterprise workflows.",
+    quote: "20+ digital products",
+    title: "What shipped",
+    rows: [
+      ["TD Bank", "WebAR showcase, One Vanderbilt NYC"],
+      ["Harvard MedTech", "VR therapy program"],
+      ["IFSG", "Luxury metaverse retail"],
+      ["Millennium", "Quest 2 field training, live on the Meta Quest Store"],
+      ["HBO Max", "Charm City Kings AR filters"],
+      ["VisaGenie", "GPT-4 visa assistant, 95% completion"],
+    ],
+    cta: "Browse the case studies →",
   },
   ai: {
-    label: "From the paragraph",
-    title: "AI-driven dashboards and conversational interfaces",
-    body: "Designing the states, language, and feedback loops that make machine intelligence feel understandable.",
+    quote: "AI dashboards and conversational interfaces",
+    title: "AI you can question",
+    rows: [
+      ["Clarity", "AI flags the risk, the loan officer decides"],
+      ["VisaGenie", "GPT-4 visa assistant, 95% task completion"],
+      ["Pausa", "An AI check-in companion that knows its limits"],
+    ],
+    cta: "Open Clarity →",
   },
   xr: {
-    label: "From the paragraph",
-    title: "Immersive VR therapy programs",
-    body: "Spatial experiences that use depth, presence, and interaction to support learning and care.",
+    quote: "immersive VR worlds",
+    title: "Worlds you step into",
+    rows: [
+      ["The Broken Mile", "VR field training, live on the Meta Quest Store"],
+      ["Harvard MedTech", "Home-based VR therapy for chronic pain"],
+      ["IFSG", "A virtual store for a luxury goods brand"],
+    ],
+    cta: "Open The Broken Mile →",
   },
   retail: {
-    label: "From the paragraph",
-    title: "Luxury metaverse retail",
-    body: "Blending brand worlds, 3D interaction, and practical navigation into experiences people can enter.",
+    quote: "physical products",
+    title: "Where it started",
+    rows: [
+      ["Emergency delivery aid", "Best Graduation Project award"],
+      ["Interactive Learning Aid", "An Arduino prototype for ages 3–5"],
+    ],
+    cta: "Open Emergency Delivery Aid →",
   },
   degree: {
-    label: "From the paragraph",
-    title: "Master of Science in Artificial Intelligence (GPA 4.0)",
-    body: "Formal study that sharpened the bridge between design craft, machine intelligence, and responsible product thinking.",
+    quote: "Master of Science in Artificial Intelligence",
+    title: "How the models work",
+    rows: [
+      ["When", "2024 to August 2026"],
+      ["Paper", "“The Empathy Illusion,” on companion AI"],
+      ["Built", "VisaGenie on GPT-4, Vantage AI on Claude"],
+    ],
+    cta: "",
   },
 };
 
-const HIGHLIGHT_ORDER: HighlightId[] = ["systems", "years", "products", "sectors", "ai", "xr", "retail", "degree"];
+const HIGHLIGHT_ORDER: HighlightId[] = ["years", "products", "ai", "xr", "retail", "degree"];
 
 const STATS = [
   ["20+", "Products shipped end-to-end"],
@@ -291,7 +324,7 @@ function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) 
   );
 }
 
-function HighlightedBio({ selected, onSelect }: { selected: HighlightId; onSelect: (id: HighlightId) => void }) {
+function HighlightedBio({ selected, onSelect }: { selected: HighlightId | null; onSelect: (id: HighlightId) => void }) {
   const phrase = (id: HighlightId, children: string) => (
     <button type="button" className={selected === id ? "about-highlight about-highlight-active" : "about-highlight"} onClick={() => onSelect(id)}>
       {children}
@@ -300,27 +333,54 @@ function HighlightedBio({ selected, onSelect }: { selected: HighlightId; onSelec
 
   return (
     <p className="about-intro-copy">
-      I design experiences at the intersection of {phrase("systems", "intelligent systems and spatial computing")}, intuitive, empathetic, and technically grounded. {phrase("years", "Over five years")}, I&apos;ve delivered {phrase("products", "20+ digital products")} across {phrase("sectors", "healthcare, enterprise, and education")}: it runs from {phrase("ai", "AI-driven dashboards and conversational interfaces")} to {phrase("xr", "immersive VR therapy programs")} and {phrase("retail", "luxury metaverse retail")}. I move fluidly between 2D UX and 3D interaction design, between research insight and shipped product. I hold a {phrase("degree", "Master of Science in Artificial Intelligence (GPA 4.0)")}, where I sharpened the bridge between design craft and machine intelligence.
+      I design experiences at the intersection of intelligent systems and spatial computing, intuitive, empathetic, and technically grounded. With {phrase("years", "6+ years")}, I&apos;ve delivered {phrase("products", "20+ digital products")} across healthcare, enterprise, and education: it runs from {phrase("ai", "AI dashboards and conversational interfaces")} to {phrase("xr", "immersive VR worlds")} and {phrase("retail", "physical products")}. I move fluidly between 2D UX and 3D interaction design, between research insight and shipped product. I hold a {phrase("degree", "Master of Science in Artificial Intelligence")}, where I sharpened the bridge between design craft and machine intelligence.
     </p>
   );
 }
 
-function DetailPanel({ selected, onSelect }: { selected: HighlightId; onSelect: (id: HighlightId) => void }) {
-  const detail = HIGHLIGHTS[selected];
+function DetailPanel({ selected, onSelect }: { selected: HighlightId | null; onSelect: (id: HighlightId) => void }) {
+  const detail = selected ? HIGHLIGHTS[selected] : null;
+  const selectedPosition = selected ? HIGHLIGHT_ORDER.indexOf(selected) : 0;
   return (
     <aside className="about-detail-panel" aria-live="polite">
-      <div className="about-panel-label"><span />{detail.label}</div>
-      <h2>{detail.title}</h2>
-      <p>{detail.body}</p>
-      <div className="about-panel-index">
-        {HIGHLIGHT_ORDER.map((id, index) => (
-          <button type="button" key={id} className={selected === id ? "is-selected" : ""} onClick={() => onSelect(id)}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <strong>{HIGHLIGHTS[id].title}</strong>
-            <em>{"->"}</em>
-          </button>
-        ))}
-      </div>
+      {detail ? (
+        <>
+          <div className="about-panel-context">
+            <div className="about-panel-label"><span />From the paragraph</div>
+            <strong>“{detail.quote}”</strong>
+          </div>
+          <h2>{detail.title}</h2>
+          <div className="about-panel-rows">
+            {detail.rows.map(([label, value]) => (
+              <div className="about-panel-row" key={label}>
+                <span>{label}</span>
+                <p>{value}</p>
+              </div>
+            ))}
+          </div>
+          {detail.cta ? <p className="about-panel-cta">{detail.cta}</p> : null}
+          <div className="about-panel-pager">
+            <button type="button" onClick={() => onSelect(HIGHLIGHT_ORDER[(selectedPosition - 1 + HIGHLIGHT_ORDER.length) % HIGHLIGHT_ORDER.length])}>‹ Previous</button>
+            <span>{selectedPosition + 1} of {HIGHLIGHT_ORDER.length}</span>
+            <button type="button" onClick={() => onSelect(HIGHLIGHT_ORDER[(selectedPosition + 1) % HIGHLIGHT_ORDER.length])}>Next ›</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="about-panel-label"><span />6 highlights in this paragraph</div>
+          <h2>The story behind the words</h2>
+          <p>Hover or tap a highlighted phrase. Its details open here, so the paragraph stays readable.</p>
+          <div className="about-panel-index">
+            {HIGHLIGHT_ORDER.map((id, index) => (
+              <button type="button" key={id} onClick={() => onSelect(id)}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{HIGHLIGHTS[id].quote}</strong>
+                <em>→</em>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </aside>
   );
 }
@@ -761,7 +821,7 @@ function Toolkit() {
 }
 
 export default function AboutPage() {
-  const [selected, setSelected] = useState<HighlightId>("years");
+  const [selected, setSelected] = useState<HighlightId | null>(null);
   return (
     <div className="about-page">
       <Header />

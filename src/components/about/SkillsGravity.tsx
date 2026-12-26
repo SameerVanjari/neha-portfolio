@@ -26,7 +26,7 @@ import { LENSES } from "@/data/lenses";
 
 type DomainId = "ux" | "xr" | "product" | "ai";
 type Kind = "skill" | "tool";
-type SkillSize = "small" | "medium" | "large";
+type SkillSize = "tiny" | "small" | "medium" | "large" | "wide";
 
 const DOMAINS: { id: DomainId | "all"; label: string }[] = [
   { id: "all", label: "All" },
@@ -92,16 +92,17 @@ function getSkillSize(label: string): SkillSize {
   for (let index = 0; index < label.length; index += 1) {
     hash = (hash * 31 + label.charCodeAt(index)) | 0;
   }
-  const bucket = Math.abs(hash) % 10;
-  return bucket < 3 ? "small" : bucket < 8 ? "medium" : "large";
+  const bucket = Math.abs(hash) % 17;
+  if (bucket < 2) return "tiny";
+  if (bucket < 6) return "small";
+  if (bucket < 12) return "medium";
+  if (bucket < 15) return "large";
+  return "wide";
 }
 
 function getSkillAngle(label: string): number {
-  let hash = 17;
-  for (let index = 0; index < label.length; index += 1) {
-    hash = (hash * 23 + label.charCodeAt(index)) | 0;
-  }
-  return (Math.abs(hash) % 9) - 4;
+  void label;
+  return 0;
 }
 
 /* ------------------------------- engine tuning ------------------------------ */
@@ -214,6 +215,13 @@ export default function SkillsGravity() {
       field.style.height = `${H}px`;
       maxY = H - MARGIN;
     }
+    if (H > packedHeight) {
+      const verticalRoom = H - packedHeight;
+      const packedRange = Math.max(1, packedHeight - MARGIN * 2);
+      for (const body of bodies) {
+        body.y += (body.y / packedRange) * verticalRoom;
+      }
+    }
 
     let dragging: Body | null = null;
     let dragOffX = 0;
@@ -227,7 +235,8 @@ export default function SkillsGravity() {
       const rel = relatedRef.current;
       for (const b of bodies) {
         if (b === dragging) continue;
-        b.vy += (rel.has(b.label) ? -LIFT : GRAVITY) * dt;
+        const hasLens = rel.size > 0;
+        b.vy += (hasLens && rel.has(b.label) ? -LIFT : GRAVITY) * dt;
         b.vx *= AIR;
         b.vy *= AIR;
         b.vx = clampV(b.vx);
@@ -242,39 +251,62 @@ export default function SkillsGravity() {
       }
     }
 
-    function collide() {
-      const getBounds = (b: Body) => {
-        const size = rotatedSize(b.w, b.h, b.angle);
-        const halfW = size.width / 2;
-        const halfH = size.height / 2;
-        const centerX = b.x + b.w / 2;
-        const centerY = b.y + b.h / 2;
-        return {
-          left: centerX - halfW,
-          right: centerX + halfW,
-          top: centerY - halfH,
-          bottom: centerY + halfH,
-          centerX,
-          centerY,
-        };
+    const getBounds = (b: Body) => {
+      const size = rotatedSize(b.w, b.h, b.angle);
+      const halfW = size.width / 2;
+      const halfH = size.height / 2;
+      const centerX = b.x + b.w / 2;
+      const centerY = b.y + b.h / 2;
+      return {
+        left: centerX - halfW,
+        right: centerX + halfW,
+        top: centerY - halfH,
+        bottom: centerY + halfH,
+        centerX,
+        centerY,
       };
+    };
 
-      for (let it = 0; it < 8; it++) {
+    function collide() {
+
+      for (let it = 0; it < 72; it++) {
         // Resolve rotated AABB bounds rather than the unrotated element box.
         // This keeps the visible pill corners from intersecting when a body
         // settles at an angle. All bodies share the same collider space so
         // floating and grounded pills cannot pass through one another.
-        for (let i = 0; i < bodies.length; i++) {
-          const a = bodies[i];
-          for (let j = i + 1; j < bodies.length; j++) {
-            const b = bodies[j];
+        const rel = relatedRef.current;
+        const ordered = rel.size
+          ? [...bodies].sort((a, b) => Number(rel.has(a.label)) - Number(rel.has(b.label)))
+          : bodies;
+        for (let i = 0; i < ordered.length; i++) {
+          const a = ordered[i];
+          for (let j = i + 1; j < ordered.length; j++) {
+            const b = ordered[j];
             const aBounds = getBounds(a);
             const bBounds = getBounds(b);
             const ox = Math.min(aBounds.right, bBounds.right) - Math.max(aBounds.left, bBounds.left);
             if (ox <= 0) continue;
             const oy = Math.min(aBounds.bottom, bBounds.bottom) - Math.max(aBounds.top, bBounds.top);
             if (oy <= 0) continue;
-            if (ox < oy) {
+            const aFloats = rel.size > 0 && rel.has(a.label);
+            const bFloats = rel.size > 0 && rel.has(b.label);
+            if (aFloats !== bFloats) {
+              const floater = aFloats ? a : b;
+              const sinker = aFloats ? b : a;
+              if (ox < oy * 0.5) {
+                const push = ox;
+                if (aBounds.centerX < bBounds.centerX) {
+                  sinker.x += push;
+                } else {
+                  sinker.x -= push;
+                }
+              } else if (floater === a) {
+                sinker.y += oy;
+              } else {
+                sinker.y += Math.max(oy, sinker.h + floater.h - oy);
+              }
+              if (sinker.vy < 0) sinker.vy = 0;
+            } else if (ox < oy) {
               const push = ox / 2;
               if (aBounds.centerX < bBounds.centerX) {
                 a.x -= push;
@@ -312,6 +344,12 @@ export default function SkillsGravity() {
             }
           }
         }
+        let floaterBottom = minY;
+        if (rel.size > 0) {
+          for (const b of bodies) {
+            if (rel.has(b.label)) floaterBottom = Math.max(floaterBottom, getBounds(b).bottom);
+          }
+        }
         for (const b of bodies) {
           const bounds = getBounds(b);
           if (bounds.left < minX) {
@@ -322,8 +360,9 @@ export default function SkillsGravity() {
             if (b.vx > 0) b.vx = 0;
           }
           const adjustedBounds = getBounds(b);
-          if (adjustedBounds.top < minY) {
-            b.y += minY - adjustedBounds.top;
+          const ceiling = rel.size > 0 && !rel.has(b.label) ? floaterBottom : minY;
+          if (adjustedBounds.top < ceiling) {
+            b.y += ceiling - adjustedBounds.top;
             if (b.vy < 0) b.vy = 0;
           } else if (adjustedBounds.bottom > maxY) {
             b.y -= adjustedBounds.bottom - maxY;
@@ -396,10 +435,8 @@ export default function SkillsGravity() {
       dragging.vy = clampV(((ny - dragging.y) / dtms) * 1000);
       dragging.x = nx;
       dragging.y = ny;
-      dragging.angle += dx * 0.12;
-      if (dragging.angle > 14) dragging.angle = 14;
-      if (dragging.angle < -14) dragging.angle = -14;
-      dragging.angularVelocity = clampAngularV((dx / dtms) * 1000 * 0.08);
+      dragging.angle = 0;
+      dragging.angularVelocity = 0;
       dragT = now;
     };
     const onUp = () => {
@@ -429,17 +466,43 @@ export default function SkillsGravity() {
     };
 
     /* ------------------------------ lifecycle --------------------------------- */
+    let disposed = false;
+    const reconcileBodies = () => {
+      if (disposed) return;
+      W = field.clientWidth;
+      H = field.clientHeight;
+      maxX = W - MARGIN;
+      maxY = H - MARGIN;
+      for (const b of bodies) {
+        b.w = b.el.offsetWidth;
+        b.h = b.el.offsetHeight;
+        const bounds = getBounds(b);
+        if (bounds.left < minX) b.x += minX - bounds.left;
+        if (bounds.right > maxX) b.x -= bounds.right - maxX;
+        if (bounds.top < minY) b.y += minY - bounds.top;
+        if (bounds.bottom > maxY) b.y -= bounds.bottom - maxY;
+      }
+      collide();
+      render();
+    };
+
+    const pillResizeObserver = new ResizeObserver(reconcileBodies);
+    for (const body of bodies) pillResizeObserver.observe(body.el);
+    const fontsReady = document.fonts?.ready.then(reconcileBodies);
+
     const ro = new ResizeObserver(() => {
       W = field.clientWidth;
       H = field.clientHeight;
       maxX = W - MARGIN;
       maxY = H - MARGIN;
       for (const b of bodies) {
-        if (b.x + b.w > maxX) b.x = maxX - b.w;
-        if (b.y + b.h > maxY) b.y = maxY - b.h;
-        if (b.x < minX) b.x = minX;
-        if (b.y < minY) b.y = minY;
+        const bounds = getBounds(b);
+        if (bounds.left < minX) b.x += minX - bounds.left;
+        if (bounds.right > maxX) b.x -= bounds.right - maxX;
+        if (bounds.top < minY) b.y += minY - bounds.top;
+        if (bounds.bottom > maxY) b.y -= bounds.bottom - maxY;
       }
+      collide();
       render();
     });
     ro.observe(field);
@@ -461,9 +524,12 @@ export default function SkillsGravity() {
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
+      disposed = true;
       stop();
       cancelAnimationFrame(raf0);
       ro.disconnect();
+      pillResizeObserver.disconnect();
+      void fontsReady;
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onMove);
@@ -474,18 +540,20 @@ export default function SkillsGravity() {
   }, [reduce]);
 
   const pillClass = (kind: Kind, size: SkillSize, isRel: boolean, isSink: boolean) => {
-    const shape = kind === "tool" ? "rounded-[14px] md:rounded-[16px]" : "rounded-full";
+    const shape = "rounded-full";
     const sizeClass = {
-      small: "px-2.5 py-1.5 text-[11px] md:px-3.5 md:py-2 md:text-[12px]",
-      medium: "px-3.5 py-2 text-[12px] md:px-5 md:py-3 md:text-[14px]",
-      large: "px-4 py-2.5 text-[13px] md:px-6 md:py-3.5 md:text-[16px]",
+      tiny: "px-1.5 py-0.5 text-[9px] md:px-2.5 md:py-1 md:text-[11px]",
+      small: "px-2 py-0.5 text-[10px] md:px-3 md:py-1.5 md:text-[12px]",
+      medium: "px-2 py-1 text-[10px] md:px-4 md:py-2 md:text-[14px]",
+      large: "px-2.5 py-1 text-[11px] md:px-5 md:py-2.5 md:text-[16px]",
+      wide: "px-3 py-1 text-[10px] md:px-6 md:py-2 md:text-[15px]",
     }[size];
     const tone = isRel
       ? "border-[#B49CFF] bg-[#B49CFF]/15 text-[#F3F1FF] shadow-[0_10px_24px_rgba(180,156,255,0.22)]"
       : isSink
         ? "border-[#1C1A45] bg-[#121130] text-[#77749B]"
         : "border-[#2A2755] bg-[#121130] text-[#ABA8CC]";
-    return `inline-flex items-center gap-2 border font-medium tracking-[0.05em] ${shape} ${sizeClass} ${tone} ${
+    return `inline-flex items-center gap-1.5 border font-medium tracking-[0.025em] md:gap-2 md:tracking-[0.05em] ${shape} ${sizeClass} ${tone} ${
       isRel ? "z-20" : "z-10"
     }`;
   };
@@ -529,7 +597,7 @@ export default function SkillsGravity() {
       </div>
 
       <div
-        className="relative mt-5 overflow-hidden rounded-[18px] border border-[#1C1A45] bg-[#0E0D22] p-5"
+        className="relative mt-5 overflow-hidden rounded-[18px] border border-[#1C1A45] bg-[#0E0D22] p-0"
         style={{
           backgroundImage:
             "radial-gradient(120% 80% at 50% 120%, rgba(180,156,255,0.12) 0%, rgba(180,156,255,0) 60%)",
@@ -555,7 +623,7 @@ export default function SkillsGravity() {
         ) : (
           <ul
             ref={fieldRef}
-            className="relative block h-[680px] select-none sm:h-[560px] md:h-[520px]"
+            className="relative block h-[1950px] select-none sm:h-[640px] md:h-[520px]"
             style={{ touchAction: "none" }}
           >
             {SKILLS.map((s) => {
