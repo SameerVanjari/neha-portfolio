@@ -9,6 +9,7 @@ import data from "@/data/portfolio.json";
 import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 import { LENSES } from "@/data/lenses";
+import { projectsForTool } from "@/data/tool-projects";
 import { useMotionPref } from "@/components/motion/reveal";
 import SkillsGravity from "@/components/about/SkillsGravity";
 
@@ -785,6 +786,8 @@ function Toolkit() {
   const activeGroup = filter === "all"
     ? null
     : TOOL_GROUPS.find((group) => group.filter === filter)?.id ?? null;
+  const activeMeta = groups.find((group) => group.tools.includes(activeTool));
+  const usedIn = projectsForTool(activeTool);
   const selectTool = (tool: string, nextFilter: Exclude<FilterId, "all">) => {
     setActiveTool(tool);
     setFilter(nextFilter);
@@ -815,7 +818,25 @@ function Toolkit() {
         ))}
       </div>
       <div className="about-supporting-tools"><div><span>Devices I design for</span><p><b>Meta Quest</b><b>HTC Vive</b><b>PICO</b><b>Microsoft HoloLens</b><b>Leap Motion</b></p></div><div><span>Research & collaboration</span><p><b>Google Analytics</b><b>Jira</b><b>Notion</b><b>Microsoft Office</b></p></div></div>
-      <div className="about-tool-detail"><span className="about-tool-detail-mark">{TOOL_MARKS[activeTool] ?? "Un"}</span><div><span>{activeTool}</span><strong>{groups.find((group) => group.tools.includes(activeTool))?.title ?? "Build worlds"} · {filter === "all" ? "XR" : filter.toUpperCase()}</strong></div><div><span>Used in</span><strong><b>{"Project 1 ->"}</b><b>{"Project 2 ->"}</b><b>{"Project 3 ->"}</b></strong></div></div>
+      <div className="about-tool-detail">
+        <span className="about-tool-detail-mark">{TOOL_MARKS[activeTool] ?? "Un"}</span>
+        <div>
+          <span>{activeTool}</span>
+          <strong>{activeMeta ? `${activeMeta.title} · ${activeMeta.filter.toUpperCase()}` : "Toolkit"}</strong>
+        </div>
+        <div>
+          <span>Used in</span>
+          {usedIn.length ? (
+            <strong>
+              {usedIn.map((project) => (
+                <Link key={project.href} href={project.href}>
+                  {project.title}
+                </Link>
+              ))}
+            </strong>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }

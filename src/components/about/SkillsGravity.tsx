@@ -16,17 +16,15 @@ import { LENSES } from "@/data/lenses";
  * raster) and pauses whenever the field is offscreen or the tab is hidden, so
  * it costs nothing until it's looked at.
  *
- * The field is deliberately mixed-shape: most expertise is represented as
- * pills, while the larger lead skills act as anchors in the pile.
- *
- * Pick a discipline and the field re-gravitates: matching skills lose weight
- * and float to the ceiling, the rest are pulled to the floor. Drag any body
- * and it falls back into the stack when you let go.
+ * Every skill is a pill. Pick a discipline and the field re-gravitates:
+ * matching skills lose weight and float to the ceiling, passing through the
+ * rest so they are never buried. Unmatched skills fall to the floor. Drag any
+ * body and it falls back into the stack when you let go.
  */
 
 type DomainId = "ux" | "xr" | "product" | "ai";
 type Kind = "skill" | "tool";
-type SkillSize = "tiny" | "small" | "medium" | "large" | "wide";
+type SkillSize = "small" | "medium" | "large";
 
 const DOMAINS: { id: DomainId | "all"; label: string }[] = [
   { id: "all", label: "All" },
@@ -92,12 +90,8 @@ function getSkillSize(label: string): SkillSize {
   for (let index = 0; index < label.length; index += 1) {
     hash = (hash * 31 + label.charCodeAt(index)) | 0;
   }
-  const bucket = Math.abs(hash) % 17;
-  if (bucket < 2) return "tiny";
-  if (bucket < 6) return "small";
-  if (bucket < 12) return "medium";
-  if (bucket < 15) return "large";
-  return "wide";
+  const bucket = Math.abs(hash) % 10;
+  return bucket < 3 ? "small" : bucket < 8 ? "medium" : "large";
 }
 
 function getSkillAngle(label: string): number {
@@ -268,45 +262,27 @@ export default function SkillsGravity() {
     };
 
     function collide() {
-
-      for (let it = 0; it < 72; it++) {
-        // Resolve rotated AABB bounds rather than the unrotated element box.
-        // This keeps the visible pill corners from intersecting when a body
-        // settles at an angle. All bodies share the same collider space so
-        // floating and grounded pills cannot pass through one another.
+      const GAP = 4;
+      for (let it = 0; it < 24; it++) {
+        // Pairwise AABB separation. Floating and grounded pills pass through
+        // each other so a lens change lifts the match to the ceiling instead
+        // of trapping it under the pile.
         const rel = relatedRef.current;
-        const ordered = rel.size
-          ? [...bodies].sort((a, b) => Number(rel.has(a.label)) - Number(rel.has(b.label)))
-          : bodies;
-        for (let i = 0; i < ordered.length; i++) {
-          const a = ordered[i];
-          for (let j = i + 1; j < ordered.length; j++) {
-            const b = ordered[j];
+        const hasLens = rel.size > 0;
+        for (let i = 0; i < bodies.length; i++) {
+          const a = bodies[i];
+          const aFloats = hasLens && rel.has(a.label);
+          for (let j = i + 1; j < bodies.length; j++) {
+            const b = bodies[j];
+            const bFloats = hasLens && rel.has(b.label);
+            if (aFloats !== bFloats) continue;
             const aBounds = getBounds(a);
             const bBounds = getBounds(b);
-            const ox = Math.min(aBounds.right, bBounds.right) - Math.max(aBounds.left, bBounds.left);
+            const ox = Math.min(aBounds.right, bBounds.right) - Math.max(aBounds.left, bBounds.left) + GAP;
             if (ox <= 0) continue;
-            const oy = Math.min(aBounds.bottom, bBounds.bottom) - Math.max(aBounds.top, bBounds.top);
+            const oy = Math.min(aBounds.bottom, bBounds.bottom) - Math.max(aBounds.top, bBounds.top) + GAP;
             if (oy <= 0) continue;
-            const aFloats = rel.size > 0 && rel.has(a.label);
-            const bFloats = rel.size > 0 && rel.has(b.label);
-            if (aFloats !== bFloats) {
-              const floater = aFloats ? a : b;
-              const sinker = aFloats ? b : a;
-              if (ox < oy * 0.5) {
-                const push = ox;
-                if (aBounds.centerX < bBounds.centerX) {
-                  sinker.x += push;
-                } else {
-                  sinker.x -= push;
-                }
-              } else if (floater === a) {
-                sinker.y += oy;
-              } else {
-                sinker.y += Math.max(oy, sinker.h + floater.h - oy);
-              }
-              if (sinker.vy < 0) sinker.vy = 0;
-            } else if (ox < oy) {
+            if (ox < oy) {
               const push = ox / 2;
               if (aBounds.centerX < bBounds.centerX) {
                 a.x -= push;
@@ -344,12 +320,6 @@ export default function SkillsGravity() {
             }
           }
         }
-        let floaterBottom = minY;
-        if (rel.size > 0) {
-          for (const b of bodies) {
-            if (rel.has(b.label)) floaterBottom = Math.max(floaterBottom, getBounds(b).bottom);
-          }
-        }
         for (const b of bodies) {
           const bounds = getBounds(b);
           if (bounds.left < minX) {
@@ -360,9 +330,8 @@ export default function SkillsGravity() {
             if (b.vx > 0) b.vx = 0;
           }
           const adjustedBounds = getBounds(b);
-          const ceiling = rel.size > 0 && !rel.has(b.label) ? floaterBottom : minY;
-          if (adjustedBounds.top < ceiling) {
-            b.y += ceiling - adjustedBounds.top;
+          if (adjustedBounds.top < minY) {
+            b.y += minY - adjustedBounds.top;
             if (b.vy < 0) b.vy = 0;
           } else if (adjustedBounds.bottom > maxY) {
             b.y -= adjustedBounds.bottom - maxY;
@@ -375,8 +344,10 @@ export default function SkillsGravity() {
     }
 
     function render() {
+      const rel = relatedRef.current;
       for (const b of bodies) {
         b.el.style.transform = `translate3d(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px,0) rotate(${b.angle.toFixed(2)}deg)`;
+        b.el.style.zIndex = rel.has(b.label) ? "20" : "10";
       }
     }
 
@@ -540,20 +511,17 @@ export default function SkillsGravity() {
   }, [reduce]);
 
   const pillClass = (kind: Kind, size: SkillSize, isRel: boolean, isSink: boolean) => {
-    const shape = "rounded-full";
     const sizeClass = {
-      tiny: "px-1.5 py-0.5 text-[9px] md:px-2.5 md:py-1 md:text-[11px]",
-      small: "px-2 py-0.5 text-[10px] md:px-3 md:py-1.5 md:text-[12px]",
-      medium: "px-2 py-1 text-[10px] md:px-4 md:py-2 md:text-[14px]",
-      large: "px-2.5 py-1 text-[11px] md:px-5 md:py-2.5 md:text-[16px]",
-      wide: "px-3 py-1 text-[10px] md:px-6 md:py-2 md:text-[15px]",
+      small: "px-3 py-2 text-[12px] md:px-4 md:py-2.5 md:text-[13px]",
+      medium: "px-3.5 py-2 text-[12px] md:px-5 md:py-2.5 md:text-[14px]",
+      large: "px-4 py-2 text-[13px] md:px-6 md:py-3 md:text-[15px]",
     }[size];
     const tone = isRel
       ? "border-[#B49CFF] bg-[#B49CFF]/15 text-[#F3F1FF] shadow-[0_10px_24px_rgba(180,156,255,0.22)]"
       : isSink
         ? "border-[#1C1A45] bg-[#121130] text-[#77749B]"
         : "border-[#2A2755] bg-[#121130] text-[#ABA8CC]";
-    return `inline-flex items-center gap-1.5 border font-medium tracking-[0.025em] md:gap-2 md:tracking-[0.05em] ${shape} ${sizeClass} ${tone} ${
+    return `inline-flex whitespace-nowrap items-center gap-1.5 rounded-full border font-medium tracking-[0.025em] md:gap-2 md:tracking-[0.05em] ${sizeClass} ${tone} ${
       isRel ? "z-20" : "z-10"
     }`;
   };

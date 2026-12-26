@@ -2655,7 +2655,9 @@ button:focus-visible {
 .about-tool-detail div { display: flex; flex-direction: column; gap: 5px; }
 .about-tool-detail div span, .about-supporting-tools span { color: var(--about-muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .about-tool-detail strong { display: flex; flex-wrap: wrap; gap: 8px; color: var(--about-ink); font-size: 14px; font-weight: 500; }
-.about-tool-detail strong b { padding: 4px 8px; border: 1px solid var(--about-line); border-radius: 999px; color: var(--about-ink); font-size: 11px; font-weight: 400; }
+.about-tool-detail strong a { padding: 4px 8px; border: 1px solid var(--about-line); border-radius: 999px; color: var(--about-ink); font-size: 11px; font-weight: 400; text-decoration: none; }
+.about-tool-detail strong a:hover { border-color: var(--about-accent); color: var(--about-accent); }
+.about-tool-detail-empty { margin: 0; color: var(--about-muted); font-size: 13px; font-weight: 400; }
 .about-supporting-tools { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; color: var(--about-body); font-size: 14px; }
 .about-supporting-tools > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .about-supporting-tools p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
