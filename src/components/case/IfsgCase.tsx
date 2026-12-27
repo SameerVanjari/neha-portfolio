@@ -16,6 +16,7 @@ import {
   TOOLS,
 } from "@/data/ifsg";
 import { FOOTER_LINKS } from "@/data/landing";
+import { CaseVideo } from "@/components/case/CaseVideo";
 import { caseStudyThumb } from "@/data/case-studies";
 import { EASE_OUT, Reveal, useMotionPref, useStagger } from "@/components/motion/reveal";
 import { ProjectRuler } from "@/components/ProjectRuler";
@@ -381,17 +382,12 @@ function Storyboard() {
               <div className="grid gap-3 sm:grid-cols-2">
                 {scene.frames.map((frame) =>
                   "video" in frame ? (
-                    <video
+                    <CaseVideo
                       key={frame.note}
-                      className="aspect-[350/220] w-full rounded-[14px] bg-black object-cover"
+                      className="aspect-[350/220] w-full rounded-[14px]"
                       src={frame.video}
                       poster={frame.poster}
-                      muted
-                      loop
-                      playsInline
-                      controls
-                      preload="metadata"
-                      aria-label={frame.note}
+                      label={frame.note}
                     />
                   ) : "src" in frame ? (
                     <div key={frame.note} className="aspect-[350/220] w-full overflow-hidden rounded-[14px]">

@@ -171,6 +171,24 @@ function Hero() {
 
   return (
     <header className="relative overflow-hidden" style={{ background: DARK }}>
+      <video
+        className="absolute inset-0 h-full w-full object-cover"
+        src="/videos/ascension-realty.mp4"
+        muted
+        loop
+        playsInline
+        autoPlay={!reduce}
+        preload="metadata"
+        aria-hidden
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(21,19,31,0.94) 0%, rgba(21,19,31,0.7) 48%, rgba(21,19,31,0.28) 100%)",
+        }}
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute rounded-full"

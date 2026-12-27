@@ -131,8 +131,8 @@ export interface FooterLink {
 export const FOOTER_LINKS: FooterLink[] = [
   {
     label: "LinkedIn",
-    value: "in/neha-mayacharya",
-    href: "https://linkedin.com/in/neha-mayacharya",
+    value: "in/neha-mayacharya-4b293789",
+    href: "https://www.linkedin.com/in/neha-mayacharya-4b293789/",
   },
   {
     label: "Behance",

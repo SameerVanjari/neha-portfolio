@@ -372,7 +372,7 @@ export const QUOTE = {
 export const CONTACT = {
   email: "nmayacharya@gmail.com",
   links: [
-    { label: "LinkedIn", href: "https://linkedin.com/in/neha-mayacharya" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/neha-mayacharya-4b293789/" },
     { label: "Behance", href: "https://behance.net/nehamayacharya" },
   ],
 };

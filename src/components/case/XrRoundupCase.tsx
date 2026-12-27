@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
+import { CaseVideo } from "@/components/case/CaseVideo";
 
 /**
  * XR Roundup AR Filters — Figma "Website Wireframes" node 670:1033.
@@ -776,17 +777,12 @@ export default function XrRoundupCase() {
         </div>
         <div className="mt-8 grid items-start gap-4 md:grid-cols-3">
           <figure>
-            <video
-              id="recap"
+            <CaseVideo
               src="/case/xr-roundup/recap-reel.mp4"
               poster="/case/xr-roundup/proof-reel.png"
-              controls
-              playsInline
-              preload="metadata"
-              className="aspect-[9/16] w-full rounded-[16px] bg-[#1e1419] object-cover"
-            >
-              Your browser does not support the video tag.
-            </video>
+              className="aspect-[9/16] w-full rounded-[16px] bg-[#1e1419]"
+              label="XR Roundup recap reel"
+            />
             <figcaption className="mt-2.5">
               <p className="text-[20px] font-semibold" style={DISPLAY}>Recap reel</p>
               <p className="mt-1 text-[14px] leading-[1.4] text-[#6a5a62]" style={BODY}>Vertical cut for Instagram Reels and Stories: live footage plus saved photos.</p>
@@ -852,7 +848,7 @@ export default function XrRoundupCase() {
             </a>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-6 text-[14px] text-[#f4f7fc]" style={BODY}>
-            <a href="https://linkedin.com/in/neha-mayacharya" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://www.linkedin.com/in/neha-mayacharya-4b293789/" target="_blank" rel="noreferrer">LinkedIn</a>
             <a href="https://behance.net/nehamayacharya" target="_blank" rel="noreferrer">Behance</a>
             <a href="/resume.pdf" target="_blank" rel="noreferrer">Résumé (PDF)</a>
           </nav>

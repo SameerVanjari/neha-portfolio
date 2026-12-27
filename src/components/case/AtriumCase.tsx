@@ -654,7 +654,7 @@ function Footer() {
           </a>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-[26px] text-[14px] leading-[1.5] text-[#eaf6f8]" style={BODY}>
-          <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" className="case-link">
+          <a href="https://www.linkedin.com/in/neha-mayacharya-4b293789/" target="_blank" rel="noreferrer" className="case-link">
             LinkedIn
           </a>
           <a href="https://www.behance.net" target="_blank" rel="noreferrer" className="case-link">

@@ -5,6 +5,7 @@ import type { ProjectMedia } from "@/data/legacy-projects/projects-media";
 import { CASE_COLORS as C } from "@/data/case-theme";
 import type { Project } from "@/types/portfolio";
 import { gsap, useGSAP } from "@/hooks/use-gsap";
+import { CaseVideo } from "@/components/case/CaseVideo";
 
 /**
  * Renders the hero media — a muted autoplay video when available,
@@ -18,15 +19,11 @@ export function HeroMedia({ project }: { project: Project }) {
         className="overflow-hidden rounded-[16px] border"
         style={{ borderColor: "rgba(255,255,255,0.10)", background: C.deep, boxShadow: "0 16px 40px rgba(0,0,0,0.45)" }}
       >
-        <video
-          className="aspect-[16/9] w-full object-cover"
+        <CaseVideo
+          className="aspect-[16/9] w-full"
           src={m.heroVideo}
           poster={m.heroVideoPoster || undefined}
-          autoPlay
-          muted
-          loop
-          playsInline
-          controls
+          label={project.imageAlt}
         />
       </div>
     );
@@ -74,13 +71,11 @@ export function MediaGallery({ media }: { media: ProjectMedia }) {
         />
       ))}
       {videos.map((v) => (
-        <video
+        <CaseVideo
           key={v.src}
-          className="aspect-[16/10] w-full rounded-[16px] object-cover bg-black"
+          className="aspect-[16/10] w-full rounded-[16px] bg-black"
           src={v.src}
           poster={v.poster}
-          controls
-          preload="none"
         />
       ))}
     </div>

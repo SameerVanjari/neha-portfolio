@@ -18,6 +18,7 @@ import {
   TESTING,
 } from "@/data/turtle";
 import { FOOTER_LINKS } from "@/data/landing";
+import { CaseVideo } from "@/components/case/CaseVideo";
 import { caseStudyThumb } from "@/data/case-studies";
 import { EASE_OUT, Reveal, useMotionPref, useStagger } from "@/components/motion/reveal";
 import { ProjectRuler } from "@/components/ProjectRuler";
@@ -142,20 +143,24 @@ function Media({ src, poster, alt, video, controls, className = "" }: MediaItem)
   }, [loop, src]);
 
   if (video) {
+    if (controls) {
+      return (
+        <CaseVideo src={src} poster={poster} label={alt} className={className} />
+      );
+    }
     return (
       <video
         ref={ref}
         src={src}
         poster={poster}
         aria-label={alt}
-        muted={!controls}
-        loop={!controls}
-        autoPlay={!controls}
+        muted
+        loop
+        autoPlay
         playsInline
-        controls={controls}
-        preload={controls ? "none" : "metadata"}
+        preload="metadata"
         style={{ background: PANEL }}
-        className={`block object-cover ${className}`}
+        className={`block h-full w-full object-cover ${className}`}
       />
     );
   }

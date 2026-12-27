@@ -200,7 +200,7 @@ function Hero() {
         muted
         loop
         playsInline
-        autoPlay={false}
+        autoPlay={!reducedMotion}
         preload="metadata"
         aria-hidden
       />

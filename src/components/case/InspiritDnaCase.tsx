@@ -20,6 +20,7 @@ import {
   TECH,
 } from "@/data/inspirit-dna";
 import { EASE_OUT, Reveal, useStagger, useMotionPref } from "@/components/motion/reveal";
+import { CaseVideo } from "@/components/case/CaseVideo";
 import { useLoadStage } from "@/components/LoadStage";
 import { caseStudyThumb } from "@/data/case-studies";
 import { ProjectRuler } from "@/components/ProjectRuler";
@@ -790,12 +791,11 @@ function Assessment() {
       <Reveal distance={20} className="mt-6">
         <figure className="flex w-full flex-col gap-2">
           {/* The design's video slot: five-minute walkthrough, poster until play. */}
-          <video
-            controls
-            preload="metadata"
+          <CaseVideo
             poster="/case/inspirit-dna/dn-video-poster.jpg"
             src="/case/inspirit-dna/dn-video-walkthrough.mp4"
-            className="h-[380px] w-full rounded-[14px] bg-[#e3e3ea] object-cover lg:h-[448px]"
+            className="h-[380px] w-full rounded-[14px] bg-[#e3e3ea] lg:h-[448px]"
+            label="DNA walkthrough"
           />
           <FigCaption>{ASSESSMENT.video.caption}</FigCaption>
         </figure>
@@ -911,7 +911,7 @@ function Footer() {
           </a>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-[26px] text-[14px] leading-[1.5] text-[#f1f0fa]" style={BODY}>
-          <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" className="case-link">
+          <a href="https://www.linkedin.com/in/neha-mayacharya-4b293789/" target="_blank" rel="noreferrer" className="case-link">
             LinkedIn
           </a>
           <a href="https://www.behance.net" target="_blank" rel="noreferrer" className="case-link">

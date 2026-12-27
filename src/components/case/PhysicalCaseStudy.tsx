@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CaseVideo } from "@/components/case/CaseVideo";
 
 type Fact = { label: string; value: string; note: string; icon: string };
 type Step = { title: string; body: string };
@@ -499,6 +500,22 @@ function PhysicalCaseStudy({ config }: { config: PhysicalCaseConfig }) {
     <main className="mcp-case" style={vars}>
       <McpNav />
       <section className="mcp-hero">
+        {config.video ? (
+          <>
+            <video
+              className="mcp-hero__bg-video"
+              src={config.video}
+              poster={config.heroImage}
+              muted
+              loop
+              playsInline
+              autoPlay
+              preload="metadata"
+              aria-hidden
+            />
+            <div className="mcp-hero__scrim" aria-hidden />
+          </>
+        ) : null}
         <div className="mcp-shell mcp-hero__inner">
           <div className="mcp-hero__copy">
             <div className="mcp-hero__title">
@@ -621,15 +638,12 @@ function PhysicalCaseStudy({ config }: { config: PhysicalCaseConfig }) {
           </figure>
           {config.video ? (
             <div className="mcp-video-wrap">
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster={config.prototype.image}
+              <CaseVideo
                 src={config.video}
-              >
-                Your browser does not support the video tag.
-              </video>
+                poster={config.prototype.image}
+                label={`${config.title} prototype`}
+                videoClassName="max-h-[620px] w-full object-contain"
+              />
             </div>
           ) : null}
           <div className="mcp-note-grid mcp-note-grid--dark">
@@ -672,7 +686,7 @@ function PhysicalCaseStudy({ config }: { config: PhysicalCaseConfig }) {
             <a href="mailto:nmayacharya@gmail.com">nmayacharya@gmail.com</a>
           </div>
           <nav aria-label="Footer">
-            <a href="https://linkedin.com/in/neha-mayacharya" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://www.linkedin.com/in/neha-mayacharya-4b293789/" target="_blank" rel="noreferrer">LinkedIn</a>
             <a href="https://behance.net/nehamayacharya" target="_blank" rel="noreferrer">Behance</a>
             <a href="/resume.pdf" target="_blank" rel="noreferrer">Résumé (PDF)</a>
           </nav>

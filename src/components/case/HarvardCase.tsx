@@ -24,6 +24,7 @@ import {
 import { FOOTER_LINKS } from "@/data/landing";
 import { EASE_OUT, Reveal, useMotionPref, useStagger } from "@/components/motion/reveal";
 import { useLoadStage } from "@/components/LoadStage";
+import { CaseVideo } from "@/components/case/CaseVideo";
 import { caseStudyThumb } from "@/data/case-studies";
 import { ProjectRuler } from "@/components/ProjectRuler";
 
@@ -244,20 +245,29 @@ function Media({
     );
   }
   if (video) {
+    if (controls) {
+      return (
+        <CaseVideo
+          src={src}
+          poster={poster}
+          label={alt}
+          className={className}
+        />
+      );
+    }
     return (
       <video
         ref={ref}
         src={src}
         poster={poster}
         aria-label={alt ?? ""}
-        muted={!controls}
-        loop={!controls}
-        autoPlay={!controls && !reduce}
+        muted
+        loop
+        autoPlay={!reduce}
         playsInline
-        controls={controls}
-        preload={controls ? "none" : "metadata"}
+        preload="metadata"
         style={{ background: PANEL }}
-        className={`block object-cover ${className}`}
+        className={`block h-full w-full object-cover ${className}`}
       />
     );
   }
