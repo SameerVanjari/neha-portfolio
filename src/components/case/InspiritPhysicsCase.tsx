@@ -17,6 +17,7 @@ import {
   VALIDATION,
 } from "@/data/inspirit-physics";
 import { EASE_OUT, Reveal, useStagger, useMotionPref } from "@/components/motion/reveal";
+import { CaseVideo } from "@/components/case/CaseVideo";
 import { useLoadStage } from "@/components/LoadStage";
 import { caseStudyThumb } from "@/data/case-studies";
 import { ProjectRuler } from "@/components/ProjectRuler";
@@ -668,12 +669,11 @@ function Validation() {
       <Reveal distance={20} className="mt-7 lg:w-[1036px]">
         <figure className="flex w-full flex-col gap-2">
           {/* The design's video slot: in-headset walkthrough, poster until play. */}
-          <video
-            controls
-            preload="metadata"
+          <CaseVideo
             poster="/case/inspirit/iv-video-poster.jpg"
             src="/case/inspirit/iv-video-walkthrough.mp4"
-            className="h-[420px] w-full rounded-[14px] bg-[#e5e3dc] object-cover lg:h-[988px]"
+            className="h-[420px] w-full rounded-[14px] bg-[#e5e3dc] lg:h-[988px]"
+            label="In-headset physics walkthrough"
           />
           <FigCaption>{VALIDATION.video.caption}</FigCaption>
         </figure>
@@ -769,7 +769,7 @@ function Footer() {
           </a>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-[26px] text-[14px] leading-[1.5] text-[#f2f2ef]" style={BODY}>
-          <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" className="case-link">
+          <a href="https://www.linkedin.com/in/neha-mayacharya-4b293789/" target="_blank" rel="noreferrer" className="case-link">
             LinkedIn
           </a>
           <a href="https://www.behance.net" target="_blank" rel="noreferrer" className="case-link">

@@ -4,61 +4,95 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import data from "@/data/portfolio.json";
 import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 import { LENSES } from "@/data/lenses";
+import { projectsForTool } from "@/data/tool-projects";
 import { useMotionPref } from "@/components/motion/reveal";
 import SkillsGravity from "@/components/about/SkillsGravity";
 
-type HighlightId = "systems" | "years" | "products" | "sectors" | "ai" | "xr" | "retail" | "degree";
+type HighlightId = "years" | "products" | "ai" | "xr" | "retail" | "degree";
 type FilterId = "all" | "product" | "ux" | "xr" | "ai";
 
-const HIGHLIGHTS: Record<HighlightId, { label: string; title: string; body: string }> = {
-  systems: {
-    label: "From the paragraph",
-    title: "Intelligent systems and spatial computing",
-    body: "The thread running through Neha's work: make complex systems legible, useful, and human to use.",
-  },
+type Highlight = {
+  quote: string;
+  title: string;
+  rows: readonly (readonly [string, string])[];
+  cta: string;
+};
+
+const HIGHLIGHTS: Record<HighlightId, Highlight> = {
   years: {
-    label: "From the paragraph",
-    title: "2019 -> today",
-    body: "Six years moving between product design, immersive experiences, research, and emerging technology.",
+    quote: "6+ years",
+    title: "2019 → today",
+    rows: [
+      ["2019 · Immertive", "VR for healthcare"],
+      ["2019–20 · Inspirit VR", "VR STEM designer & developer, 35% comprehension lift"],
+      ["2020–23 · Cemtrex", "Immersive experience designer for TD Bank, Richemont, Vicon"],
+      ["2023–24 · CXR Agency", "Lead immersive designer for Millennium, TD WebAR, Kraken"],
+      ["2024 · Chatoor.ai", "Product design consultant, fintech dashboards"],
+      ["2024–26 · Study", "Master of Science in Artificial Intelligence"],
+      ["Now", "VR and AI training design"],
+    ],
+    cta: "See full experience ↓",
   },
   products: {
-    label: "From the paragraph",
-    title: "20+ digital products",
-    body: "Products shipped across dashboards, education tools, conversational interfaces, and spatial experiences.",
-  },
-  sectors: {
-    label: "From the paragraph",
-    title: "Healthcare, enterprise, and education",
-    body: "Domains where clarity matters: from VR therapy and STEM learning to financial and enterprise workflows.",
+    quote: "20+ digital products",
+    title: "What shipped",
+    rows: [
+      ["TD Bank", "WebAR showcase, One Vanderbilt NYC"],
+      ["Harvard MedTech", "VR therapy program"],
+      ["IFSG", "Luxury metaverse retail"],
+      ["Millennium", "Quest 2 field training, live on the Meta Quest Store"],
+      ["HBO Max", "Charm City Kings AR filters"],
+      ["VisaGenie", "GPT-4 visa assistant, 95% completion"],
+    ],
+    cta: "Browse the case studies →",
   },
   ai: {
-    label: "From the paragraph",
-    title: "AI-driven dashboards and conversational interfaces",
-    body: "Designing the states, language, and feedback loops that make machine intelligence feel understandable.",
+    quote: "AI dashboards and conversational interfaces",
+    title: "AI you can question",
+    rows: [
+      ["Clarity", "AI flags the risk, the loan officer decides"],
+      ["VisaGenie", "GPT-4 visa assistant, 95% task completion"],
+      ["Pausa", "An AI check-in companion that knows its limits"],
+    ],
+    cta: "Open Clarity →",
   },
   xr: {
-    label: "From the paragraph",
-    title: "Immersive VR therapy programs",
-    body: "Spatial experiences that use depth, presence, and interaction to support learning and care.",
+    quote: "immersive VR worlds",
+    title: "Worlds you step into",
+    rows: [
+      ["The Broken Mile", "VR field training, live on the Meta Quest Store"],
+      ["Harvard MedTech", "Home-based VR therapy for chronic pain"],
+      ["IFSG", "A virtual store for a luxury goods brand"],
+    ],
+    cta: "Open The Broken Mile →",
   },
   retail: {
-    label: "From the paragraph",
-    title: "Luxury metaverse retail",
-    body: "Blending brand worlds, 3D interaction, and practical navigation into experiences people can enter.",
+    quote: "physical products",
+    title: "Where it started",
+    rows: [
+      ["Emergency delivery aid", "Best Graduation Project award"],
+      ["Interactive Learning Aid", "An Arduino prototype for ages 3–5"],
+    ],
+    cta: "Open Emergency Delivery Aid →",
   },
   degree: {
-    label: "From the paragraph",
-    title: "Master of Science in Artificial Intelligence (GPA 4.0)",
-    body: "Formal study that sharpened the bridge between design craft, machine intelligence, and responsible product thinking.",
+    quote: "Master of Science in Artificial Intelligence",
+    title: "How the models work",
+    rows: [
+      ["When", "2024 to August 2026"],
+      ["Paper", "“The Empathy Illusion,” on companion AI"],
+      ["Built", "VisaGenie on GPT-4, Vantage AI on Claude"],
+    ],
+    cta: "",
   },
 };
 
-const HIGHLIGHT_ORDER: HighlightId[] = ["systems", "years", "products", "sectors", "ai", "xr", "retail", "degree"];
+const HIGHLIGHT_ORDER: HighlightId[] = ["years", "products", "ai", "xr", "retail", "degree"];
 
 const STATS = [
   ["20+", "Products shipped end-to-end"],
@@ -75,20 +109,132 @@ const PHOTOS = [
 ];
 
 const GALLERY_IMAGES = [
-  { src: "/about-gallery/seekers-01.jpeg", alt: "Neha speaking at the Seekers innovation event", caption: "Seekers · talk", event: "Seekers innovation event" },
-  { src: "/about-gallery/seekers-02.jpeg", alt: "Neha presenting at the Seekers innovation event", caption: "Seekers · stage", event: "Seekers innovation event" },
-  { src: "/about-gallery/mit-studio-01.jpeg", alt: "A group gathered at a design session", caption: "MIT design session · group", event: "MIT design session" },
-  { src: "/about-gallery/mit-studio-02.jpeg", alt: "A collaborative design session in progress", caption: "MIT design session · working", event: "MIT design session" },
-  { src: "/about-gallery/spatial-01.jpeg", alt: "An immersive spatial computing presentation", caption: "I.SPATIAL · presentation", event: "I.SPATIAL" },
-  { src: "/about-gallery/spatial-02.jpeg", alt: "A group at the I.SPATIAL event", caption: "I.SPATIAL · people", event: "I.SPATIAL" },
-  { src: "/about-gallery/community-01.jpeg", alt: "A community group outdoors", caption: "Community · outside", event: "Community gathering" },
-  { src: "/about-gallery/community-02.jpeg", alt: "A community event group photo", caption: "Community · together", event: "Community gathering" },
-  { src: "/about-gallery/creative-01.jpeg", alt: "A portrait study from Neha's creative archive", caption: "Creative practice · portrait", event: "Creative practice" },
-  { src: "/about-gallery/creative-02.jpeg", alt: "A collection of creative notes and references", caption: "Creative practice · notes", event: "Creative practice" },
-  { src: "/about-gallery/teaching-01.jpeg", alt: "Neha presenting to a classroom", caption: "Teaching · presenting", event: "Teaching session" },
-  { src: "/about-gallery/teaching-02.jpeg", alt: "An audience during a teaching session", caption: "Teaching · audience", event: "Teaching session" },
-  { src: "/about-gallery/immersive-01.jpeg", alt: "A group at an immersive technology event", caption: "Immersive event · group", event: "Immersive event" },
-  { src: "/about-gallery/immersive-02.jpeg", alt: "A group gathered around an immersive display", caption: "Immersive event · display", event: "Immersive event" },
+  {
+    src: "/about-gallery/seekers-01.jpeg",
+    alt: "Neha speaking at the SEEKERS 2022 innovation symposium",
+    tag: "Speaking",
+    title: "On stage at SEEKERS 2022",
+    detail: "Invited guest speaker at the Innovation & Entrepreneurship Symposium, MIT Institute of Design, Pune.",
+    rotation: "3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/seekers-02.jpeg",
+    alt: "Neha demoing VR at the SEEKERS 2022 symposium",
+    tag: "Speaking",
+    title: "Demoing VR at SEEKERS 2022",
+    detail: "A live VR demo at MIT Institute of Design, Pune.",
+    rotation: "-2.4deg",
+    offset: "22px",
+  },
+  {
+    src: "/about-gallery/teaching-01.jpeg",
+    alt: "Neha presenting an XR healthcare project",
+    tag: "Speaking",
+    title: "Showcasing XR for healthcare",
+    detail: "Presenting my healthcare XR work from Immersive.",
+    rotation: "1.8deg",
+    offset: "22px",
+  },
+  {
+    src: "/about-gallery/teaching-02.jpeg",
+    alt: "A lecture at Neha's old college",
+    tag: "Teaching",
+    title: "Guest lecture at my old college",
+    detail: "N.D.M.V.P. College of Architecture and Center for Design, Nashik, where I studied.",
+    rotation: "-3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/creative-01.jpeg",
+    alt: "A drawing made by a student during a lecture",
+    tag: "Teaching",
+    title: "Drawn by a student, mid-lecture",
+    detail: "Sketched while I taught data visualization live, August 2024.",
+    rotation: "2.4deg",
+    offset: "-22px",
+  },
+  {
+    src: "/about-gallery/creative-02.jpeg",
+    alt: "Messages from students after a data visualization module",
+    tag: "Teaching",
+    title: "One week, one virtual classroom",
+    detail: "A week-long online course in data visualization for Immersive Media Design students, MIT Institute of Design, Pune.",
+    rotation: "-1.6deg",
+    offset: "-22px",
+  },
+  {
+    src: "/about-gallery/community-02.jpeg",
+    alt: "Students and collaborators in a design session",
+    tag: "Teaching",
+    title: "What my students said",
+    detail: "Messages after the data visualization module, Immersive Media Design batch of 2024–26.",
+    rotation: "3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/mit-studio-02.jpeg",
+    alt: "A session with the Board of Studies",
+    tag: "Curriculum",
+    title: "In session with the Board of Studies",
+    detail: "I'm a Board of Studies member for Immersive Media Design at MIT Institute of Design, Pune.",
+    rotation: "-2.4deg",
+    offset: "22px",
+  },
+  {
+    src: "/about-gallery/mit-studio-01.jpeg",
+    alt: "Neha with the Board of Studies team",
+    tag: "Curriculum",
+    title: "Board of Studies, 2024",
+    detail: "With my fellow board members at MIT Institute of Design, Pune.",
+    rotation: "1.8deg",
+    offset: "22px",
+  },
+  {
+    src: "/about-gallery/immersive-01.jpeg",
+    alt: "Volunteering with the North Carolina XR community",
+    tag: "Community",
+    title: "Volunteering with NCXR",
+    detail: "XR Show & Tell with the North Carolina XR community.",
+    rotation: "-3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/immersive-02.jpeg",
+    alt: "The North Carolina XR community at a holiday event",
+    tag: "Community",
+    title: "NCXR holiday event, 2025",
+    detail: "Closing the year with the North Carolina XR community.",
+    rotation: "2.4deg",
+    offset: "-22px",
+  },
+  {
+    src: "/about-gallery/spatial-02.jpeg",
+    alt: "Volunteering at AWE USA 2026",
+    tag: "Community",
+    title: "Volunteering at AWE USA 2026",
+    detail: "The XR and AI conference in Long Beach, California.",
+    rotation: "-1.6deg",
+    offset: "-22px",
+  },
+  {
+    src: "/about-gallery/spatial-01.jpeg",
+    alt: "I, Spatial at AWE USA 2026",
+    tag: "Community",
+    title: "I, Spatial",
+    detail: "The theme of AWE USA 2026, June 15–18: humans empowered by spatial AI.",
+    rotation: "3deg",
+    offset: "0px",
+  },
+  {
+    src: "/about-gallery/community-01.jpeg",
+    alt: "The crew of a short film",
+    tag: "Off screen",
+    title: "On set for a short film",
+    detail: "Part of the crew on It Holds Me.",
+    rotation: "-2.4deg",
+    offset: "22px",
+  },
 ] as const;
 
 const PROCESS = [
@@ -179,7 +325,7 @@ function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) 
   );
 }
 
-function HighlightedBio({ selected, onSelect }: { selected: HighlightId; onSelect: (id: HighlightId) => void }) {
+function HighlightedBio({ selected, onSelect }: { selected: HighlightId | null; onSelect: (id: HighlightId) => void }) {
   const phrase = (id: HighlightId, children: string) => (
     <button type="button" className={selected === id ? "about-highlight about-highlight-active" : "about-highlight"} onClick={() => onSelect(id)}>
       {children}
@@ -188,27 +334,54 @@ function HighlightedBio({ selected, onSelect }: { selected: HighlightId; onSelec
 
   return (
     <p className="about-intro-copy">
-      I design experiences at the intersection of {phrase("systems", "intelligent systems and spatial computing")}, intuitive, empathetic, and technically grounded. {phrase("years", "Over five years")}, I&apos;ve delivered {phrase("products", "20+ digital products")} across {phrase("sectors", "healthcare, enterprise, and education")}: it runs from {phrase("ai", "AI-driven dashboards and conversational interfaces")} to {phrase("xr", "immersive VR therapy programs")} and {phrase("retail", "luxury metaverse retail")}. I move fluidly between 2D UX and 3D interaction design, between research insight and shipped product. I hold a {phrase("degree", "Master of Science in Artificial Intelligence (GPA 4.0)")}, where I sharpened the bridge between design craft and machine intelligence.
+      I design experiences at the intersection of intelligent systems and spatial computing, intuitive, empathetic, and technically grounded. With {phrase("years", "6+ years")}, I&apos;ve delivered {phrase("products", "20+ digital products")} across healthcare, enterprise, and education: it runs from {phrase("ai", "AI dashboards and conversational interfaces")} to {phrase("xr", "immersive VR worlds")} and {phrase("retail", "physical products")}. I move fluidly between 2D UX and 3D interaction design, between research insight and shipped product. I hold a {phrase("degree", "Master of Science in Artificial Intelligence")}, where I sharpened the bridge between design craft and machine intelligence.
     </p>
   );
 }
 
-function DetailPanel({ selected, onSelect }: { selected: HighlightId; onSelect: (id: HighlightId) => void }) {
-  const detail = HIGHLIGHTS[selected];
+function DetailPanel({ selected, onSelect }: { selected: HighlightId | null; onSelect: (id: HighlightId) => void }) {
+  const detail = selected ? HIGHLIGHTS[selected] : null;
+  const selectedPosition = selected ? HIGHLIGHT_ORDER.indexOf(selected) : 0;
   return (
     <aside className="about-detail-panel" aria-live="polite">
-      <div className="about-panel-label"><span />{detail.label}</div>
-      <h2>{detail.title}</h2>
-      <p>{detail.body}</p>
-      <div className="about-panel-index">
-        {HIGHLIGHT_ORDER.map((id, index) => (
-          <button type="button" key={id} className={selected === id ? "is-selected" : ""} onClick={() => onSelect(id)}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <strong>{HIGHLIGHTS[id].title}</strong>
-            <em>{"->"}</em>
-          </button>
-        ))}
-      </div>
+      {detail ? (
+        <>
+          <div className="about-panel-context">
+            <div className="about-panel-label"><span />From the paragraph</div>
+            <strong>“{detail.quote}”</strong>
+          </div>
+          <h2>{detail.title}</h2>
+          <div className="about-panel-rows">
+            {detail.rows.map(([label, value]) => (
+              <div className="about-panel-row" key={label}>
+                <span>{label}</span>
+                <p>{value}</p>
+              </div>
+            ))}
+          </div>
+          {detail.cta ? <p className="about-panel-cta">{detail.cta}</p> : null}
+          <div className="about-panel-pager">
+            <button type="button" onClick={() => onSelect(HIGHLIGHT_ORDER[(selectedPosition - 1 + HIGHLIGHT_ORDER.length) % HIGHLIGHT_ORDER.length])}>‹ Previous</button>
+            <span>{selectedPosition + 1} of {HIGHLIGHT_ORDER.length}</span>
+            <button type="button" onClick={() => onSelect(HIGHLIGHT_ORDER[(selectedPosition + 1) % HIGHLIGHT_ORDER.length])}>Next ›</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="about-panel-label"><span />6 highlights in this paragraph</div>
+          <h2>The story behind the words</h2>
+          <p>Hover or tap a highlighted phrase. Its details open here, so the paragraph stays readable.</p>
+          <div className="about-panel-index">
+            {HIGHLIGHT_ORDER.map((id, index) => (
+              <button type="button" key={id} onClick={() => onSelect(id)}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{HIGHLIGHTS[id].quote}</strong>
+                <em>→</em>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </aside>
   );
 }
@@ -242,213 +415,239 @@ function PhotoStrip() {
   );
 }
 
-function FilmstripCanvas({ reduce }: { reduce: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [visible, setVisible] = useState(false);
-  const pausedRef = useRef(false);
-  const speedControlRef = useRef<(speed: number) => void>(() => undefined);
-
-  const resumeFilmstrip = useCallback(() => {
-    pausedRef.current = false;
-    speedControlRef.current(reduce ? 0 : 1.2);
-    setSelectedIndex(null);
-  }, [reduce]);
-
-  useEffect(() => {
-    if (selectedIndex === null) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") resumeFilmstrip();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [resumeFilmstrip, selectedIndex]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { rootMargin: "240px" },
+function GalleryIcon({ icon }: { icon: "close" | "previous" | "next" }) {
+  if (icon === "close") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m7 7 10 10M17 7 7 17" />
+      </svg>
     );
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !visible) return;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    const images = GALLERY_IMAGES.map((item) => {
-      const image = new window.Image();
-      image.src = item.src;
-      return image;
-    });
-    let raf = 0;
-    let frame = 0;
-    let autoOffset = 0;
-    let speed = reduce ? 0 : 1.2;
-    let targetSpeed = reduce ? 0 : 1.2;
-    const hitTargets: Array<{ index: number; x: number; y: number; radius: number }> = [];
-    speedControlRef.current = (nextSpeed) => {
-      targetSpeed = nextSpeed;
-    };
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const ratio = window.devicePixelRatio || 1;
-      canvas.width = rect.width * ratio;
-      canvas.height = rect.height * ratio;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    resize();
-
-    const onEnter = () => {
-      if (!reduce && !pausedRef.current) targetSpeed = 0.6;
-    };
-    const reset = () => {
-      if (!reduce && !pausedRef.current) targetSpeed = 1.2;
-    };
-    const onClick = (event: MouseEvent) => {
-      if (reduce) return;
-      const rect = canvas.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      const target = [...hitTargets].reverse().find((item) => Math.hypot(item.x - x, item.y - y) < item.radius);
-      if (target) {
-        pausedRef.current = true;
-        targetSpeed = 0;
-        setSelectedIndex(target.index);
-      }
-    };
-    canvas.addEventListener("pointerenter", onEnter);
-    canvas.addEventListener("pointerleave", reset);
-    canvas.addEventListener("click", onClick);
-
-    const draw = () => {
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
-      context.clearRect(0, 0, width, height);
-      const cardWidth = Math.min(290, width * 0.28);
-      const imageHeight = cardWidth * 0.7;
-      const captionHeight = 42;
-      const cardHeight = imageHeight + captionHeight;
-      const spacing = cardWidth * 0.72;
-      const cycle = images.length * spacing;
-      speed += (targetSpeed - speed) * (reduce ? 1 : 0.08);
-      if (!reduce) autoOffset = (autoOffset + speed) % cycle;
-      const time = reduce ? 0 : frame * 0.012;
-      const center = (images.length - 1) / 2;
-      hitTargets.length = 0;
-
-      images.forEach((image, index) => {
-        const relative = index - center;
-        if (!image.complete) return;
-        const baseX = width / 2 + relative * spacing + autoOffset;
-        for (let copy = -2; copy <= 2; copy += 1) {
-          const lane = relative + copy * images.length;
-          const x = baseX + copy * cycle;
-          if (x < -cardWidth || x > width + cardWidth) continue;
-          const wave = Math.sin(lane * 0.72 + time) * Math.min(56, height * 0.12);
-          const depth = Math.cos(lane * 0.48 + time) * 0.12;
-          const scale = 1 - Math.min(Math.abs(lane) * 0.055, 0.28);
-          const rotation = lane * -0.035 + Math.cos(lane * 0.5 + time) * 0.035;
-          const y = height / 2 + wave;
-          context.save();
-          context.translate(x, y);
-          context.rotate(rotation);
-          context.scale(scale, scale * (1 + depth * 0.18));
-          context.shadowColor = "rgba(0, 0, 0, 0.28)";
-          context.shadowBlur = 22;
-          context.shadowOffsetY = 14;
-          context.fillStyle = "#f4f0e7";
-          context.fillRect(-cardWidth / 2 - 8, -cardHeight / 2 - 8, cardWidth + 16, cardHeight + 16);
-          context.shadowColor = "transparent";
-          context.drawImage(image, -cardWidth / 2, -cardHeight / 2, cardWidth, imageHeight);
-          context.textAlign = "center";
-          context.textBaseline = "alphabetic";
-          context.fillStyle = "#6f5c46";
-          context.font = "600 9px 'Instrument Sans', sans-serif";
-          context.fillText(GALLERY_IMAGES[index].event.toUpperCase(), 0, -cardHeight / 2 + imageHeight + 17, cardWidth - 18);
-          context.fillStyle = "#30291f";
-          context.font = "italic 15px Newsreader, serif";
-          context.fillText(GALLERY_IMAGES[index].caption, 0, -cardHeight / 2 + imageHeight + 34, cardWidth - 18);
-          context.restore();
-          hitTargets.push({ index, x, y, radius: Math.max(cardWidth, cardHeight) * scale * 0.58 });
-        }
-      });
-
-      frame += 1;
-      if (!reduce) raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
-      speedControlRef.current = () => undefined;
-      canvas.removeEventListener("pointerenter", onEnter);
-      canvas.removeEventListener("pointerleave", reset);
-      canvas.removeEventListener("click", onClick);
-    };
-  }, [reduce, visible]);
-
-  const selectedImage = selectedIndex === null ? null : GALLERY_IMAGES[selectedIndex];
+  }
 
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="about-filmstrip-canvas"
-        role="button"
-        tabIndex={0}
-        aria-label="Perspective ribbon filmstrip. Click an image to enlarge it."
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            pausedRef.current = true;
-            speedControlRef.current(0);
-            setSelectedIndex(Math.floor(GALLERY_IMAGES.length / 2));
-          }
-        }}
-      />
-      {selectedImage && typeof document !== "undefined" && createPortal(
-        <div className="about-filmstrip-lightbox" role="dialog" aria-modal="true" aria-label={selectedImage.caption} onClick={resumeFilmstrip}>
-          <div className="about-filmstrip-lightbox-stage" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className="about-filmstrip-lightbox-close" onClick={resumeFilmstrip} aria-label="Close image">×</button>
-            <div className="about-filmstrip-lightbox-photo">
-              <Image src={selectedImage.src} alt={selectedImage.alt} fill sizes="min(88vw, 1060px)" />
-            </div>
-            <div className="about-filmstrip-lightbox-caption">
-              <span>{selectedImage.event}</span>
-              <strong>{selectedImage.caption}</strong>
-            </div>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={icon === "previous" ? "m14.5 5-7 7 7 7" : "m9.5 5 7 7-7 7"} />
+    </svg>
+  );
+}
+
+function GalleryCard({
+  photo,
+  index,
+  onOpen,
+}: {
+  photo: (typeof GALLERY_IMAGES)[number];
+  index: number;
+  onOpen: (index: number) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="about-gallery-card"
+      style={{
+        "--gallery-rotation": photo.rotation,
+        "--gallery-offset": photo.offset,
+      } as CSSProperties}
+      onClick={() => onOpen(index)}
+      aria-label={`Open ${photo.title}`}
+    >
+      <span className="about-gallery-card-image">
+        <Image src={photo.src} alt={photo.alt} fill sizes="276px" />
+      </span>
+      <span className="about-gallery-card-caption">
+        <span className="about-gallery-card-tag">{photo.tag}</span>
+        <strong>{photo.title}</strong>
+      </span>
+    </button>
+  );
+}
+
+function GalleryRail({ onOpen }: { onOpen: (index: number) => void }) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef({ active: false, startX: 0, startScrollLeft: 0 });
+  const suppressClickRef = useRef(false);
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const rail = railRef.current;
+    if (!rail) return;
+    dragRef.current = {
+      active: true,
+      startX: event.clientX,
+      startScrollLeft: rail.scrollLeft,
+    };
+    suppressClickRef.current = false;
+    if (event.pointerType === "touch") rail.setPointerCapture(event.pointerId);
+    rail.dataset.dragging = "true";
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rail = railRef.current;
+    const drag = dragRef.current;
+    if (!rail || !drag.active) return;
+    const delta = event.clientX - drag.startX;
+    if (Math.abs(delta) > 5) suppressClickRef.current = true;
+    if (suppressClickRef.current && !rail.hasPointerCapture(event.pointerId)) {
+      rail.setPointerCapture(event.pointerId);
+    }
+    rail.scrollLeft = drag.startScrollLeft - delta;
+  };
+
+  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rail = railRef.current;
+    if (!rail || !dragRef.current.active) return;
+    dragRef.current.active = false;
+    rail.dataset.dragging = "false";
+    if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
+  };
+
+  const handleCardClick = (index: number) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    onOpen(index);
+  };
+
+  return (
+    <div
+      ref={railRef}
+      className="about-gallery-rail"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
+      <div className="about-gallery-track">
+        {GALLERY_IMAGES.map((photo, index) => (
+          <GalleryCard key={photo.src} photo={photo} index={index} onOpen={handleCardClick} />
+        ))}
+        <span className="about-gallery-end-space" aria-hidden />
+      </div>
+    </div>
+  );
+}
+
+function GalleryViewer({
+  photo,
+  index,
+  onClose,
+  onStep,
+}: {
+  photo: (typeof GALLERY_IMAGES)[number];
+  index: number;
+  onClose: () => void;
+  onStep: (direction: -1 | 1) => void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const scrollY = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyStyles = {
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+    };
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    closeRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowLeft") onStep(-1);
+      if (event.key === "ArrowRight") onStep(1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyStyles.overflow;
+      body.style.position = previousBodyStyles.position;
+      body.style.top = previousBodyStyles.top;
+      body.style.width = previousBodyStyles.width;
+      window.scrollTo(0, scrollY);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose, onStep]);
+
+  return (
+    <div className="about-gallery-viewer" role="dialog" aria-modal="true" aria-labelledby="gallery-viewer-title">
+      <button type="button" className="about-gallery-viewer-backdrop" onClick={onClose} aria-label="Close photo viewer" />
+      <div className="about-gallery-viewer-layout">
+        <div
+          className="about-gallery-viewer-photo"
+        >
+          <Image src={photo.src} alt={photo.alt} fill sizes="min(70vw, 900px)" priority />
+        </div>
+        <div className="about-gallery-viewer-info">
+          <div className="about-gallery-viewer-copy">
+            <span>{photo.tag}</span>
+            <h2 id="gallery-viewer-title">{photo.title}</h2>
+            <p>{photo.detail}</p>
           </div>
-        </div>,
-        document.body,
-      )}
-    </>
+          <div className="about-gallery-viewer-controls">
+            <button type="button" className="about-gallery-viewer-button" onClick={() => onStep(-1)} aria-label="Previous photo">
+              <GalleryIcon icon="previous" />
+            </button>
+            <span>{index + 1} of {GALLERY_IMAGES.length}</span>
+            <button type="button" className="about-gallery-viewer-button" onClick={() => onStep(1)} aria-label="Next photo">
+              <GalleryIcon icon="next" />
+            </button>
+          </div>
+        </div>
+        <button ref={closeRef} type="button" className="about-gallery-viewer-close about-gallery-viewer-button" onClick={onClose} aria-label="Close photo viewer">
+          <GalleryIcon icon="close" />
+        </button>
+      </div>
+    </div>
   );
 }
 
 function AboutGallery() {
-  const reduce = useMotionPref();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const openViewer = useCallback((index: number) => {
+    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSelectedIndex(index);
+  }, []);
+  const closeViewer = useCallback(() => {
+    setSelectedIndex(null);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  }, []);
+  const stepViewer = useCallback((direction: -1 | 1) => {
+    setSelectedIndex((current) => {
+      if (current === null) return current;
+      return (current + direction + GALLERY_IMAGES.length) % GALLERY_IMAGES.length;
+    });
+  }, []);
+  const selectedPhoto = selectedIndex === null ? null : GALLERY_IMAGES[selectedIndex];
 
   return (
-    <section className="about-gallery-section about-container" aria-labelledby="gallery-title">
-      <div className="about-gallery-heading">
-        <div>
-          <p className="about-eyebrow">Outside the interface</p>
-          <h2 id="gallery-title">A life made of details</h2>
-          <p>Studies, places, and small rituals that keep the work curious.</p>
-        </div>
+    <section className="about-gallery-section" aria-labelledby="gallery-title">
+      <div className="about-gallery-heading about-container">
+        <p className="about-eyebrow">Outside the interface</p>
+        <h2 id="gallery-title">A life made of details</h2>
+        <p>Teaching, speaking, and building community around design and XR.</p>
       </div>
-      <div className="about-gallery-view about-gallery-view-filmstrip">
-        <FilmstripCanvas reduce={reduce} />
+      <GalleryRail onOpen={openViewer} />
+      <div className="about-gallery-meta about-container">
+        <span>Scroll or drag sideways. Click a photo to open it.</span>
+        <span>{GALLERY_IMAGES.length} photos</span>
       </div>
+      {selectedPhoto && typeof document !== "undefined" && createPortal(
+        <GalleryViewer
+          photo={selectedPhoto}
+          index={selectedIndex ?? 0}
+          onClose={closeViewer}
+          onStep={stepViewer}
+        />,
+        document.body,
+      )}
     </section>
   );
 }
@@ -587,6 +786,8 @@ function Toolkit() {
   const activeGroup = filter === "all"
     ? null
     : TOOL_GROUPS.find((group) => group.filter === filter)?.id ?? null;
+  const activeMeta = groups.find((group) => group.tools.includes(activeTool));
+  const usedIn = projectsForTool(activeTool);
   const selectTool = (tool: string, nextFilter: Exclude<FilterId, "all">) => {
     setActiveTool(tool);
     setFilter(nextFilter);
@@ -617,13 +818,31 @@ function Toolkit() {
         ))}
       </div>
       <div className="about-supporting-tools"><div><span>Devices I design for</span><p><b>Meta Quest</b><b>HTC Vive</b><b>PICO</b><b>Microsoft HoloLens</b><b>Leap Motion</b></p></div><div><span>Research & collaboration</span><p><b>Google Analytics</b><b>Jira</b><b>Notion</b><b>Microsoft Office</b></p></div></div>
-      <div className="about-tool-detail"><span className="about-tool-detail-mark">{TOOL_MARKS[activeTool] ?? "Un"}</span><div><span>{activeTool}</span><strong>{groups.find((group) => group.tools.includes(activeTool))?.title ?? "Build worlds"} · {filter === "all" ? "XR" : filter.toUpperCase()}</strong></div><div><span>Used in</span><strong><b>{"Project 1 ->"}</b><b>{"Project 2 ->"}</b><b>{"Project 3 ->"}</b></strong></div></div>
+      <div className="about-tool-detail">
+        <span className="about-tool-detail-mark">{TOOL_MARKS[activeTool] ?? "Un"}</span>
+        <div>
+          <span>{activeTool}</span>
+          <strong>{activeMeta ? `${activeMeta.title} · ${activeMeta.filter.toUpperCase()}` : "Toolkit"}</strong>
+        </div>
+        <div>
+          <span>Used in</span>
+          {usedIn.length ? (
+            <strong>
+              {usedIn.map((project) => (
+                <Link key={project.href} href={project.href}>
+                  {project.title}
+                </Link>
+              ))}
+            </strong>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }
 
 export default function AboutPage() {
-  const [selected, setSelected] = useState<HighlightId>("years");
+  const [selected, setSelected] = useState<HighlightId | null>(null);
   return (
     <div className="about-page">
       <Header />

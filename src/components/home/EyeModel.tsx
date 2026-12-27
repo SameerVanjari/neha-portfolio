@@ -13,9 +13,10 @@ import { useMotionPref } from "@/components/motion/reveal";
  * root transform, anchors the mesh to its layout slot and runs the dissolve.
  */
 
-type PointerRef = { current: { x: number; active: boolean } };
+type PointerRef = { current: { x: number; y: number; active: boolean } };
 
 const MAX_YAW = THREE.MathUtils.degToRad(50);
+const MAX_PITCH = THREE.MathUtils.degToRad(16);
 const REST_YAW = -0.35; // static three-quarter view when motion is reduced
 const HOVER_EXIT_DELAY = 0.48;
 const STIFFNESS = 52;
@@ -51,7 +52,10 @@ float dNoise(vec3 p) {
 const DISSOLVE_FRAG_BODY = /* glsl */ `
 float dBand = dot(normalize(vDPos), vec3(0.42, 0.82, 0.39)) * 0.85 + (dNoise(vDPos * 5.5) - 0.5) * 0.9;
 float dVis = 1.35 - uProgress * 3.1;
-float dEdge = smoothstep(0.2, 0.0, abs(dVis - dBand));
+// The frontier glow is only meaningful during a transition. Without this
+// gate, the high end of the noise field creates stray accent specks on an
+// otherwise settled model when uProgress is 0.
+float dEdge = smoothstep(0.2, 0.0, abs(dVis - dBand)) * smoothstep(0.0, 0.08, uProgress);
 gl_FragColor.rgb += uAccent * dEdge;
 if (dBand >= dVis) discard;
 `;
@@ -85,7 +89,21 @@ function attachDissolve(material: THREE.Material, accent: string): void {
 
 /* ---- model --------------------------------------------------------------- */
 
-function cloneLensMaterial(material: THREE.Material, accent: string): THREE.Material {
+function tuneLensTexture(texture: THREE.Texture | null | undefined, maxAnisotropy: number): void {
+  if (!texture) return;
+  texture.anisotropy = Math.min(maxAnisotropy, 16);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+}
+
+function cloneLensMaterial(
+  material: THREE.Material,
+  accent: string,
+  isProduct: boolean,
+  maxAnisotropy: number,
+): THREE.Material {
   const cloned = material.clone();
   // The GLB loader owns the embedded textures and disposes them with the
   // cached scene. Keep them alive when a lens transition disposes this clone.
@@ -93,12 +111,36 @@ function cloneLensMaterial(material: THREE.Material, accent: string): THREE.Mate
   cloned.side = THREE.DoubleSide;
   cloned.transparent = false;
   cloned.depthWrite = true;
+  const pbr = cloned as THREE.MeshStandardMaterial;
+  tuneLensTexture(pbr.map, maxAnisotropy);
+  tuneLensTexture(pbr.normalMap, maxAnisotropy);
+  tuneLensTexture(pbr.roughnessMap, maxAnisotropy);
+  tuneLensTexture(pbr.metalnessMap, maxAnisotropy);
+  tuneLensTexture(pbr.aoMap, maxAnisotropy);
+  tuneLensTexture(pbr.emissiveMap, maxAnisotropy);
+  if (pbr.map) pbr.map.colorSpace = THREE.SRGBColorSpace;
+
+  if (isProduct) {
+    // The packed PBR map's roughness variation creates pinpoint highlights
+    // across the wood at hero scale. Keep the wood grain and normal detail,
+    // but give the sculpture one consistent matte surface response.
+    pbr.metalnessMap = null;
+    pbr.roughnessMap = null;
+    pbr.metalness = 0;
+    pbr.roughness = 0.84;
+    pbr.normalScale.setScalar(0.5);
+    pbr.needsUpdate = true;
+  }
   attachDissolve(cloned, accent);
   return cloned;
 }
 
 /** Built per lens and owned by the caller — dispose via disposeBuilt. */
-function buildLensObject(scene: THREE.Object3D, lens: HomeLens): THREE.Object3D {
+function buildLensObject(
+  scene: THREE.Object3D,
+  lens: HomeLens,
+  maxAnisotropy: number,
+): THREE.Object3D {
   const cloned = scene.clone(true);
   cloned.scale.setScalar(1);
   cloned.position.set(0, 0, 0);
@@ -117,14 +159,15 @@ function buildLensObject(scene: THREE.Object3D, lens: HomeLens): THREE.Object3D 
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || !mesh.material) return;
     mesh.material = Array.isArray(mesh.material)
-      ? mesh.material.map((m) => cloneLensMaterial(m, lens.accent))
-      : cloneLensMaterial(mesh.material, lens.accent);
+      ? mesh.material.map((m) => cloneLensMaterial(m, lens.accent, lens.id === "product", maxAnisotropy))
+      : cloneLensMaterial(mesh.material, lens.accent, lens.id === "product", maxAnisotropy);
     mesh.renderOrder = 2;
   });
 
   // Keep the normalized root scale when the transition loop updates the
   // object's scale.
   cloned.userData.baseScale = k;
+  cloned.userData.modelUrl = lens.model;
   return cloned;
 }
 
@@ -142,20 +185,49 @@ function setObjectProgress(root: THREE.Object3D, p: number): void {
   });
 }
 
-function disposeBuilt(root: THREE.Object3D): void {
+function disposeBuilt(root: THREE.Object3D, releaseSourceResources = false): void {
   root.traverse((o) => {
-    const mesh = o as THREE.Mesh & { material?: THREE.Material | THREE.Material[] };
+    const mesh = o as THREE.Mesh & {
+      geometry?: THREE.BufferGeometry;
+      material?: THREE.Material | THREE.Material[];
+    };
+    if (releaseSourceResources) mesh.geometry?.dispose();
     const mats = mesh.material;
     if (!mats) return;
     for (const m of Array.isArray(mats) ? mats : [mats]) {
-      const mm = m as THREE.Material & { map?: THREE.Texture; alphaMap?: THREE.Texture };
-      if (m.userData.ownsTextures !== false) {
-        mm.map?.dispose();
-        mm.alphaMap?.dispose();
+      const mm = m as THREE.Material & Record<string, unknown>;
+      if (releaseSourceResources || m.userData.ownsTextures !== false) {
+        const textureKeys = [
+          "map",
+          "alphaMap",
+          "aoMap",
+          "emissiveMap",
+          "metalnessMap",
+          "normalMap",
+          "roughnessMap",
+        ];
+        for (const key of textureKeys) {
+          const texture = mm[key];
+          if (texture instanceof THREE.Texture) texture.dispose();
+        }
       }
       m.dispose();
     }
   });
+}
+
+/**
+ * GLTFLoader caches decoded scenes globally. Clear inactive hero models after
+ * their dissolve has finished so changing lenses does not retain every
+ * geometry and texture in GPU memory. The AI asset is shared with the footer,
+ * so it stays cached and its source buffers remain owned by that scene.
+ */
+function releaseLensObject(root: THREE.Object3D): void {
+  const modelUrl = root.userData.modelUrl;
+  const canReleaseSource =
+    typeof modelUrl === "string" && !modelUrl.includes("/models/ai-v2.glb");
+  disposeBuilt(root, canReleaseSource);
+  if (canReleaseSource) useGLTF.clear(modelUrl);
 }
 
 /** Crossfade length for both the button glow and the model transition. */
@@ -180,12 +252,21 @@ export default function EyeModel({
   const turn = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
   const yawVelocity = useRef(0);
-  const hoverRelease = useRef({ lastYaw: 0, elapsed: 0, wasActive: false });
+  const hoverRelease = useRef({
+    lastYaw: 0,
+    lastPitch: 0,
+    elapsed: 0,
+    wasActive: false,
+  });
+  const pitchVelocity = useRef(0);
   const targetPos = useRef(new THREE.Vector3());
   const targetScale = useRef(0.6);
   const outGroup = useRef<THREE.Group>(null);
 
-  const object = useMemo(() => buildLensObject(scene, lens), [scene, lens]);
+  const object = useMemo(
+    () => buildLensObject(scene, lens, Math.min(gl.capabilities.getMaxAnisotropy(), 4)),
+    [gl, lens, scene],
+  );
 
   // Lens crossfade: on change, the previous build moves into `outGroup` and
   // dissolves out while the new one reforms.
@@ -219,9 +300,9 @@ export default function EyeModel({
   useEffect(() => {
     const group = outGroup.current;
     return () => {
-      disposeBuilt(objectRef.current);
+      releaseLensObject(objectRef.current);
       if (group) {
-        for (const child of [...group.children]) disposeBuilt(child);
+        for (const child of [...group.children]) releaseLensObject(child);
         group.clear();
       }
     };
@@ -289,7 +370,7 @@ export default function EyeModel({
         const k = ((child.userData.k as number) ?? 1) - spf;
         if (k <= 0) {
           group.remove(child);
-          disposeBuilt(child);
+          releaseLensObject(child);
           continue;
         }
         child.userData.k = k;
@@ -311,17 +392,23 @@ export default function EyeModel({
       if (outGroup.current) outGroup.current.rotation.y = REST_YAW;
       if (tilt.current) tilt.current.rotation.set(0, 0, 0);
       yawVelocity.current = 0;
-      hoverRelease.current = { lastYaw: 0, elapsed: 0, wasActive: false };
+      hoverRelease.current = {
+        lastYaw: 0,
+        lastPitch: 0,
+        elapsed: 0,
+        wasActive: false,
+      };
+      pitchVelocity.current = 0;
       return;
     }
 
-    // Hover is constrained to horizontal yaw. HeroScene gates the pointer to
-    // the right-side / model halo zone before it reaches this spring. On exit,
-    // hold the last target briefly so the model does not snap back the instant
-    // the cursor crosses the interaction boundary.
+    // HeroScene gates the pointer to the circular model halo before it reaches
+    // this spring. On exit, hold the last target briefly so the model does not
+    // snap back the instant the cursor crosses the interaction boundary.
     if (tilt.current) {
       if (pointer.current.active) {
         hoverRelease.current.lastYaw = pointer.current.x * MAX_YAW;
+        hoverRelease.current.lastPitch = pointer.current.y * MAX_PITCH;
         hoverRelease.current.elapsed = 0;
         hoverRelease.current.wasActive = true;
       } else if (hoverRelease.current.wasActive) {
@@ -333,9 +420,15 @@ export default function EyeModel({
       if (!holdingLastYaw) hoverRelease.current.wasActive = false;
 
       const targetYaw = holdingLastYaw ? hoverRelease.current.lastYaw : 0;
+      const targetPitch = holdingLastYaw ? hoverRelease.current.lastPitch : 0;
       const acceleration = STIFFNESS * (targetYaw - tilt.current.rotation.y) - DAMPING * yawVelocity.current;
+      const pitchAcceleration =
+        STIFFNESS * (targetPitch - tilt.current.rotation.x) -
+        DAMPING * pitchVelocity.current;
       yawVelocity.current += acceleration * dt;
+      pitchVelocity.current += pitchAcceleration * dt;
       tilt.current.rotation.y += yawVelocity.current * dt;
+      tilt.current.rotation.x += pitchVelocity.current * dt;
       if (outGroup.current) outGroup.current.rotation.y = REST_YAW;
     }
   });

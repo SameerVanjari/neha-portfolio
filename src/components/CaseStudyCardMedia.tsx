@@ -2,6 +2,20 @@
 
 import { useRef } from "react";
 import type { CaseStudy } from "@/data/case-studies";
+import FigmaProjectThumbnail from "@/components/FigmaProjectThumbnail";
+
+export const FIGMA_THUMBNAIL_IDS = new Set([
+  "ascension",
+  "clarity",
+  "feed-the-children",
+  "xr-roundup",
+  "visagenie",
+  "vantage-ai",
+  "pausa",
+  "made-for-joy",
+  "ifsg-virtual-retail",
+  "research-recommender",
+]);
 
 /**
  * Case-study card media: the cover still, plus the project's hero clip played
@@ -35,18 +49,24 @@ export default function CaseStudyCardMedia({ study }: { study: CaseStudy }) {
         }
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={study.image}
-        alt={study.imageAlt ?? ""}
-        loading="lazy"
-        draggable={false}
-        onError={(e) => {
-          e.currentTarget.onerror = null;
-          e.currentTarget.src = "/placeholder.svg";
-        }}
-        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-      />
+      {FIGMA_THUMBNAIL_IDS.has(study.id) ? (
+        <FigmaProjectThumbnail study={study} />
+      ) : (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={study.image}
+            alt={study.imageAlt ?? ""}
+            loading="lazy"
+            draggable={false}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/placeholder.svg";
+            }}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          />
+        </>
+      )}
       {study.video ? (
         <video
           ref={videoRef}

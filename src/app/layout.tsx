@@ -66,7 +66,7 @@ const personJsonLd = {
     "Designer working across AI experience design, UX research, product systems, spatial computing, and immersive experiences.",
   knowsAbout: ["Artificial intelligence", "UX design", "Product design", "Spatial computing", "XR", "Conversational design"],
   sameAs: [
-    "https://linkedin.com/in/neha-mayacharya",
+    "https://www.linkedin.com/in/neha-mayacharya-4b293789/",
     "https://behance.net/nehamayacharya",
   ],
 };

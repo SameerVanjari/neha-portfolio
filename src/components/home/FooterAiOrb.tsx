@@ -69,13 +69,18 @@ export default function FooterAiOrb() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (reduce) return;
     const frame = window.requestAnimationFrame(() => setWebglAvailable(canUseWebGL()));
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [reduce]);
 
   useEffect(() => {
     const element = anchorRef.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
+    if (!element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = window.requestAnimationFrame(() => setVisible(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
       { rootMargin: "240px" },
@@ -106,7 +111,7 @@ export default function FooterAiOrb() {
       onPointerMove={updatePointer}
       onPointerLeave={resetPointer}
     >
-      {webglAvailable && visible ? (
+      {webglAvailable && visible && !reduce ? (
         <Canvas
           camera={{ position: [0, 0, 5], fov: 35 }}
           dpr={[0.75, 1.25]}

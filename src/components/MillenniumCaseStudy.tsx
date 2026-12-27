@@ -12,6 +12,7 @@ import CaseStudyShell, {
   CaseSection,
 } from "@/components/CaseStudyShell";
 import { CaseFigure, CaseFullBleed, CaseImageText, HeroMedia } from "@/components/CaseMedia";
+import { CaseVideo } from "@/components/case/CaseVideo";
 import { MILLENNIUM_TOC, MILLENNIUM_TOOLS } from "@/data/millennium-case";
 import {
   MILLENNIUM_HERO,
@@ -176,13 +177,11 @@ export default function MillenniumCaseStudy({
                 className="mt-5 overflow-hidden rounded-[16px] border"
                 style={{ borderColor: "rgba(255,255,255,0.10)", background: C.deep, boxShadow: "0 16px 40px rgba(0,0,0,0.45)" }}
               >
-                <video
+                <CaseVideo
                   className="aspect-video w-full"
                   src={trailerVideo.src}
                   poster={trailerVideo.poster}
-                  controls
-                  preload="none"
-                  playsInline
+                  label="Trailer"
                 />
               </div>
             ) : null}

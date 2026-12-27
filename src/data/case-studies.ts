@@ -13,9 +13,8 @@ import type { ThemeId } from "@/data/themes";
  * case's own data module and route metadata, not invented here. `year` is
  * optional because four cases have no verifiable year in their source data.
  *
- * `lens` groups a project under the client's project tracker tabs — XR
- * Projects, AI Projects, UX Projects and Product Design — so the homepage and
- * /projects filters match that segregation exactly.
+ * `lens` is the primary grouping for card colour. `lenses` lists every tab
+ * a case belongs under — a UX/AI product appears when either filter is on.
  */
 
 export type CaseLens = ThemeId;
@@ -28,7 +27,10 @@ export interface CaseStudy {
   year?: string;
   description: string;
   role: string;
+  /** Primary lens for card colour. */
   lens: CaseLens;
+  /** Every lens this case should appear under. Defaults to `[lens]`. */
+  lenses?: CaseLens[];
   image?: string;
   imageAlt?: string;
   /** Muted, looping hero clip. Plays on card hover where one exists. */
@@ -106,6 +108,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "An AI check-in companion that knows its limits. A mental-wellness companion designed end to end, from a research paper on companion AI to hi-fi on mobile and web.",
     role: "Product & Conversation Designer · Independent project",
     lens: "ux",
+    lenses: ["ux", "ai"],
     image: "/case/pausa/thumbnail.webp",
     imageAlt: "A smartphone and five tactile mood tokens for the Pausa mental-wellness check-in",
   },
@@ -132,6 +135,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "An AI career co-pilot that turns one resume into a role-specific story: tailored to each job, styled to who you are, and approved by you line by line.",
     role: "Sole product designer and builder",
     lens: "ai",
+    lenses: ["ai", "ux"],
     image: "/case/vantage/thumbnail.webp",
     imageAlt: "A tailored resume with identity tabs representing the Vantage AI career co-pilot",
   },
@@ -156,6 +160,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "A mortgage copilot for loan officers and borrowers, where the AI guides and analyzes and a person makes every consequential decision.",
     role: "Product & AI Experience Designer · Self-initiated concept",
     lens: "ux",
+    lenses: ["ux", "ai"],
     image: "/case/clarity/thumbnail.webp",
     imageAlt: "A folded-paper house, mortgage document and magnifying glass with a teal marker",
   },
@@ -180,6 +185,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "A research paper recommender with smart note-taking and automatic APA, MLA and Chicago citations. Designed and coded end to end.",
     role: "Designer & Developer · Self-initiated project",
     lens: "ai",
+    lenses: ["ai", "ux"],
     image: "/case/research/thumbnail.webp",
     imageAlt: "A fanned deck of research papers with highlighted lines and citation tabs",
   },
@@ -205,6 +211,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "An AI assistant that guides applicants through the visa process, reaching 95% task conversion. Built with LangChain, GPT-4, and Flask.",
     role: "Lead AI Product Designer",
     lens: "ux",
+    lenses: ["ux", "ai"],
     image: "/case/visagenie/thumbnail.webp",
     imageAlt: "A passport, globe and curling route ribbon representing VisaGenie visa guidance",
   },
@@ -229,6 +236,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Scan to pay, send abroad at live rates, split with anyone, and ask plain questions about your spending. AI suggests; you decide.",
     role: "Product Design Consultant · Chatoor.ai",
     lens: "ux",
+    lenses: ["ux", "ai"],
     image: "/case/budgai/thumbnail.webp",
     imageAlt: "A smartphone, world currencies and QR token representing BudgAI global finance",
   },
@@ -380,9 +388,13 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
 ];
 
+export function studyLenses(study: CaseStudy): CaseLens[] {
+  return [...new Set<CaseLens>([study.lens, ...(study.lenses ?? [])])];
+}
+
 /** Projects for a lens, in public order. "all" returns the full lineup. */
 export function caseStudiesForLens(lens: CaseLens | "all"): CaseStudy[] {
-  return lens === "all" ? CASE_STUDIES : CASE_STUDIES.filter((c) => c.lens === lens);
+  return lens === "all" ? CASE_STUDIES : CASE_STUDIES.filter((c) => studyLenses(c).includes(lens));
 }
 
 /** Homepage grid shape: two rows of three unfiltered, a single row when filtered. */

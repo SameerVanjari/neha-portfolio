@@ -61,7 +61,9 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     headlineLead: "Designing for ",
     headlineAccent: "touch, use, and longevity.",
     subline: "Physical objects, mobile apps, and end-to-end launches.",
-    model: "/models/product-v2.glb",
+    // Meshopt/WebP export with hero-appropriate geometry and 1K textures.
+    // The original high-density source is not needed at this display size.
+    model: "/models/product-v2.glb?version=wood-3",
     portrait: "/product-design.jpeg",
     portraitAlt: "Neha Mayacharya woodworking at a bench",
     nodeEye: "/figma/timeline/product-lg.png",
@@ -278,11 +280,30 @@ export const TOOLS: Tool[] = [
 
 /** "Used in …" line shown inside the featured tool detail panel. */
 export const TOOL_USED_IN: Record<string, string> = {
+  rhino: "Used in Greenware",
+  zbrush: "Used in physical product studies",
+  gravity: "Used in spatial product concepts",
+  arduino: "Used in interactive prototypes",
+  figma: "Used across every case study",
+  framer: "Used in portfolio prototypes",
+  principle: "Used in interaction studies",
+  maze: "Used in usability research",
+  miro: "Used in research synthesis",
+  unity: "Used in The Broken Mile",
+  unreal: "Used in immersive prototypes",
   shapesxr: "Used in The Broken Mile",
+  "8thwall": "Used in AR experiments",
+  blender: "Used in 3D scene studies",
+  spline: "Used in web-based 3D studies",
+  cursor: "Used in AI interface work",
+  lovable: "Used in rapid AI prototypes",
   claude: "Used in Vantage AI",
+  langchain: "Used in conversational AI prototypes",
+  python: "Used in research and AI systems",
+  azure: "Used in Vantage AI",
 };
 
-export const TOOL_USED_IN_FALLBACK = "[Add a project you used it in]";
+export const TOOL_USED_IN_FALLBACK = "Used across product, spatial, and AI work";
 
 /* ---- Fixed homepage content (same across lenses) ---- */
 
@@ -351,7 +372,7 @@ export const QUOTE = {
 export const CONTACT = {
   email: "nmayacharya@gmail.com",
   links: [
-    { label: "LinkedIn", href: "https://linkedin.com/in/neha-mayacharya" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/neha-mayacharya-4b293789/" },
     { label: "Behance", href: "https://behance.net/nehamayacharya" },
   ],
 };

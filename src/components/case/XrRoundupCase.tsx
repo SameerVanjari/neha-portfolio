@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
+import { CaseVideo } from "@/components/case/CaseVideo";
 
 /**
  * XR Roundup AR Filters — Figma "Website Wireframes" node 670:1033.
@@ -204,6 +205,7 @@ function XrNav() {
 }
 
 type PhoneVariant = "start" | "witch" | "skelly" | "haunted" | "bat" | "blocked" | "saved";
+const FIGMA_HIFI = "/case/xr-roundup/hifi/figma";
 
 const PHONE_VARIANTS: Array<{ id: PhoneVariant; title: string; note: string }> = [
   { id: "start", title: "Start", note: "Camera or selfie, one tap" },
@@ -234,86 +236,133 @@ function PhoneMockup({
   const isBlocked = variant === "blocked";
   const isSaved = variant === "saved";
   const art =
-    variant === "witch" || isSaved
-      ? ["person.svg", "face.svg", "cheeks.svg", "stars.svg", "hat.svg"]
-      : variant === "skelly"
-        ? ["person.svg", "face.svg", "skelly.svg"]
+    isStart
+      ? ["start-moon.svg", "start-ghost.svg", "start-ghost-secondary.svg", "start-jack.svg", "start-jack-small.svg"]
+      : variant === "witch" || isSaved
+        ? ["person.svg", "face.svg", "cheeks.svg", "stars.svg", "hat.svg"]
+        : variant === "skelly"
+        ? ["person.svg", "face.svg", "skelly-face.svg"]
         : variant === "haunted"
-          ? ["person.svg", "face.svg", "haunt-ghost.svg", "haunt-ghost-2.svg", "fog.svg", "haunt-moon.svg"]
+          ? ["start-moon.svg", "person.svg", "face.svg", "haunt-ghost.svg", "haunt-ghost-2.svg", "haunt-ghost-peeking.svg", "fog.svg", "haunt-jack.svg", "haunt-jack-2.svg"]
           : variant === "bat"
-            ? ["person.svg", "face.svg", "headband.svg", "boo.svg", "bat.svg"]
-            : ["start-ghost.svg", "start-moon.svg", "start-jack.svg", "start-jack-sm.svg"];
+            ? ["person.svg", "bat-face.svg", "bat-headband.svg", "bat.svg", "bat-2.svg", "bat-3.svg", "boo-ghost.svg"]
+            : [];
 
   return (
     <div className={`xr-phone ${flow ? "xr-phone--flow" : ""} xr-phone--${variant}`} aria-label={`${variant} app screen`}>
-      {isSaved && <p className="xr-phone__saved-title">Spooky!</p>}
-      <div className="xr-phone__header">
-        <div className="flex items-center gap-1.5">
-          <NcXrMark />
-          <span>
-            <strong>Halloween Lab</strong>
-            <small>XR ROUNDUP · OCT 28</small>
-          </span>
-        </div>
-        <span className="xr-phone__toggle">Event frame <i /></span>
-      </div>
-      <div className="xr-phone__stage">
-        {isBlocked ? (
-          <div className="xr-phone__blocked">
-            <img src="/case/xr-roundup/hifi/camera-off.svg" alt="" />
-            <strong>Live camera isn’t available here</strong>
-            <span>Take a selfie or choose a photo to keep going.</span>
-            <button type="button">Take a selfie</button>
-            <button type="button">Choose a photo</button>
+      <div className="xr-phone__canvas">
+        {isSaved && <p className="xr-phone__saved-title">Spooky!</p>}
+        {!isSaved && (
+          <div className="xr-phone__header">
+            <div className="flex items-center gap-1.5">
+              <NcXrMark />
+              <span>
+                <strong>Halloween Lab</strong>
+                <small>XR ROUNDUP · OCT 28</small>
+              </span>
+            </div>
+            <span className="xr-phone__toggle">
+              Event frame
+              <img src={`${FIGMA_HIFI}/toggle-on.svg`} alt="" />
+            </span>
           </div>
-        ) : isStart ? (
-          <div className="xr-phone__intro">
-            <strong>Strike a spooky pose</strong>
-            <span>Four Halloween filters for XR Roundup. Snap one, save it, share it.</span>
-            <button type="button">Start camera</button>
-            <button type="button">Take a selfie</button>
-          </div>
-        ) : (
-          art.map((asset, index) => (
+        )}
+        <div className="xr-phone__stage">
+          {!isStart && !isBlocked && <span className="xr-phone__window-light" />}
+          {!isStart && !isBlocked && (
             <img
-              key={asset}
-              src={`/case/xr-roundup/hifi/${asset}`}
+              src={`${FIGMA_HIFI}/warm-glow.svg`}
               alt=""
-              className={`xr-phone__art xr-phone__art--${index}`}
+              aria-hidden
+              className="xr-phone__warm-glow"
             />
-          ))
+          )}
+          {isBlocked ? (
+            <div className="xr-phone__blocked">
+              <img src={`${FIGMA_HIFI}/camera-off.svg`} alt="" />
+              <strong>Live camera isn’t available here</strong>
+              <span>Take a selfie or choose a photo and the filters still work.</span>
+              <button type="button">Take a selfie</button>
+              <button type="button">Choose a photo</button>
+            </div>
+          ) : (
+            <>
+              {art.map((asset, index) => (
+                <img
+                  key={asset}
+                  src={`${FIGMA_HIFI}/${asset}`}
+                  alt=""
+                  className={`xr-phone__art xr-phone__art--${variant}-${index}`}
+                />
+              ))}
+              {variant === "bat" && <span className="xr-phone__boo-bubble">BOO!</span>}
+              {isStart && (
+                <div className="xr-phone__intro">
+                  <strong>Strike a spooky pose</strong>
+                  <span>Four Halloween filters for XR Roundup. Snap one, save it, share it.</span>
+                  <button type="button">Start camera</button>
+                  <button type="button">Take a selfie</button>
+                </div>
+              )}
+            </>
+          )}
+          {!isStart && !isBlocked && <span className="xr-phone__live">● Live</span>}
+          {!isStart && !isBlocked && (
+            <div className="xr-phone__event-frame">
+              <NcXrMark />
+              <span><b>XR <em>Roundup</em></b><small>WED OCT 28, 2026 · PROTAGONIST BREWERY</small></span>
+              <img src={`${FIGMA_HIFI}/pumpkin-event.svg`} alt="" />
+            </div>
+          )}
+        </div>
+        {!isSaved && (
+          <>
+            <div className="xr-phone__picker">
+              {[
+                ["icon-witch.svg", "Witch Hat", "witch"],
+                ["icon-skelly.svg", "Skelly", "skelly"],
+                ["icon-haunted.svg", "Haunted", "haunted"],
+                ["icon-bat.svg", "Bat Blast", "bat"],
+              ].map(([icon, label, id]) => (
+                <span key={label} className={variant === id ? "is-active" : ""}>
+                  <img src={`${FIGMA_HIFI}/${icon}`} alt="" />
+                  <small>{label}</small>
+                </span>
+              ))}
+            </div>
+            <p className="xr-phone__hint">
+              {isBlocked
+                ? "Filters apply to the still photo."
+                : isStart
+                  ? "Pick a filter once the camera is on."
+                  : variant === "skelly"
+                    ? "Cute skeleton face paint with button eyes and a stitched grin."
+                    : variant === "haunted"
+                      ? "Friendly ghosts, fog and glowing jack-o'-lanterns fill the room."
+                      : variant === "bat"
+                        ? "Open your mouth wide for a bat burst. Tilt your head for a Boo."
+                        : "A floppy witch hat, rosy cheeks and orbiting stars."}
+            </p>
+            <div className="xr-phone__controls">
+              <button type="button">New photo</button>
+              <button type="button" className="xr-phone__shutter">
+                <img src={`${FIGMA_HIFI}/pumpkin.svg`} alt="" />
+              </button>
+              <button type="button">Live camera</button>
+            </div>
+          </>
         )}
-        {!isStart && !isBlocked && <span className="xr-phone__live">● Live</span>}
-        {!isStart && !isBlocked && (
-          <div className="xr-phone__event-frame">
-            <NcXrMark />
-            <span><b>XR <em>Roundup</em></b><small>WED OCT 28, 2026 · PROTAGONIST BREWERY</small></span>
-            <img src="/case/xr-roundup/hifi/frame-pumpkin.svg" alt="" />
-          </div>
+        {isSaved && (
+          <>
+            <p className="xr-phone__hint">Save it to your phone, then share it with the XR Roundup crew.</p>
+            <div className="xr-phone__save-actions">
+              <button type="button">Save photo</button>
+              <button type="button">Keep snapping</button>
+            </div>
+          </>
         )}
+        <span className="xr-phone__home-indicator" />
       </div>
-      <div className="xr-phone__picker">
-        {[
-          ["icon-witch.svg", "Witch Hat", "witch"],
-          ["icon-skelly.svg", "Skelly", "skelly"],
-          ["icon-haunted.svg", "Haunted", "haunted"],
-          ["icon-bat.svg", "Bat Blast", "bat"],
-        ].map(([icon, label, id]) => (
-          <span key={label} className={variant === id ? "is-active" : ""}>
-            <img src={`/case/xr-roundup/hifi/${icon}`} alt="" />
-            <small>{label}</small>
-          </span>
-        ))}
-      </div>
-      <p className="xr-phone__hint">
-        {isBlocked ? "Filters apply to the still photo." : isStart ? "Pick a filter once the camera is on." : "A floppy witch hat, rosy cheeks and orbiting stars."}
-      </p>
-      <div className="xr-phone__controls">
-        <button type="button">New photo</button>
-        <button type="button" className="xr-phone__shutter"><img src="/case/xr-roundup/hifi/pumpkin.svg" alt="" /></button>
-        <button type="button">Live camera</button>
-      </div>
-      <span className="xr-phone__home-indicator" />
     </div>
   );
 }
@@ -653,7 +702,7 @@ export default function XrRoundupCase() {
           High-fidelity wireframes
         </p>
         <div className="mt-4 rounded-[16px] bg-white p-6 md:p-8">
-          <div className="mx-auto grid max-w-[880px] grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-9">
+          <div className="xr-wireframe-grid mx-auto grid max-w-[880px] grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-9">
             {PHONE_VARIANTS.slice(0, 4).map((phone) => (
               <figure key={phone.id} className="flex min-w-0 flex-col items-center">
                 <PhoneMockup variant={phone.id} />
@@ -664,7 +713,7 @@ export default function XrRoundupCase() {
               </figure>
             ))}
           </div>
-          <div className="mx-auto mt-8 grid max-w-[650px] grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-x-9">
+          <div className="xr-wireframe-grid mx-auto mt-8 grid max-w-[650px] grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-x-9">
             {PHONE_VARIANTS.slice(4).map((phone) => (
               <figure key={phone.id} className="flex min-w-0 flex-col items-center">
                 <PhoneMockup variant={phone.id} />
@@ -728,17 +777,12 @@ export default function XrRoundupCase() {
         </div>
         <div className="mt-8 grid items-start gap-4 md:grid-cols-3">
           <figure>
-            <video
-              id="recap"
+            <CaseVideo
               src="/case/xr-roundup/recap-reel.mp4"
               poster="/case/xr-roundup/proof-reel.png"
-              controls
-              playsInline
-              preload="metadata"
-              className="aspect-[9/16] w-full rounded-[16px] bg-[#1e1419] object-cover"
-            >
-              Your browser does not support the video tag.
-            </video>
+              className="aspect-[9/16] w-full rounded-[16px] bg-[#1e1419]"
+              label="XR Roundup recap reel"
+            />
             <figcaption className="mt-2.5">
               <p className="text-[20px] font-semibold" style={DISPLAY}>Recap reel</p>
               <p className="mt-1 text-[14px] leading-[1.4] text-[#6a5a62]" style={BODY}>Vertical cut for Instagram Reels and Stories: live footage plus saved photos.</p>
@@ -804,7 +848,7 @@ export default function XrRoundupCase() {
             </a>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-6 text-[14px] text-[#f4f7fc]" style={BODY}>
-            <a href="https://linkedin.com/in/neha-mayacharya" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://www.linkedin.com/in/neha-mayacharya-4b293789/" target="_blank" rel="noreferrer">LinkedIn</a>
             <a href="https://behance.net/nehamayacharya" target="_blank" rel="noreferrer">Behance</a>
             <a href="/resume.pdf" target="_blank" rel="noreferrer">Résumé (PDF)</a>
           </nav>

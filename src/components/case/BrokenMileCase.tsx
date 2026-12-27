@@ -304,6 +304,17 @@ function Hero() {
 
   return (
     <section className="relative overflow-hidden bg-[#1C1518]">
+      <video
+        className="absolute inset-0 h-full w-full object-cover"
+        src={HERO.video}
+        poster={HERO.poster}
+        muted
+        loop
+        playsInline
+        autoPlay
+        preload="metadata"
+        aria-hidden
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"

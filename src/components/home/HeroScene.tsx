@@ -55,17 +55,23 @@ export default function HeroScene({
 }) {
   const reduce = useMotionPref();
   const backgroundPointer = useRef({ x: 0, y: 0 });
-  const modelPointer = useRef({ x: 0, active: false });
+  const modelPointer = useRef({ x: 0, y: 0, active: false });
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [visible, setVisible] = useState(true);
+  // Keep the renderer out of the initial commit. The static eye image in Hero
+  // carries the first paint while IntersectionObserver decides whether the
+  // WebGL enhancement is actually near the viewport.
+  const [visible, setVisible] = useState(false);
   const [sceneStarted, setSceneStarted] = useState(false);
   const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
 
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
-    if (typeof IntersectionObserver === "undefined") return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = window.requestAnimationFrame(() => setVisible(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
       { rootMargin: "240px" },
@@ -75,7 +81,7 @@ export default function HeroScene({
   }, []);
 
   useEffect(() => {
-    if (!visible || typeof window === "undefined") return;
+    if (reduce || !visible || typeof window === "undefined") return;
 
     let cancelled = false;
     let idleId: number | undefined;
@@ -103,7 +109,7 @@ export default function HeroScene({
       if (idleId !== undefined) idleWindow.cancelIdleCallback?.(idleId);
       if (timeoutId !== undefined) window.clearTimeout(timeoutId);
     };
-  }, [onWebGLAvailable, visible]);
+  }, [onWebGLAvailable, reduce, visible]);
 
   useEffect(() => {
     const canvas = rendererCanvasRef.current;
@@ -138,39 +144,40 @@ export default function HeroScene({
       }
 
       const anchor = anchorRef.current?.getBoundingClientRect();
-      const onRightSide = e.clientX >= window.innerWidth * 0.6;
       let inModelCircle = false;
       let centerX = window.innerWidth * 0.78;
+      let centerY = window.innerHeight * 0.5;
+      let modelRadius = Math.max(window.innerWidth, window.innerHeight) * 0.32;
 
       if (anchor) {
         centerX = anchor.left + anchor.width / 2;
-        const centerY = anchor.top + anchor.height / 2;
-        const radius = Math.max(anchor.width, anchor.height) * 0.82;
-        const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
-        const insideModel =
-          e.clientX >= anchor.left &&
-          e.clientX <= anchor.right &&
-          e.clientY >= anchor.top &&
-          e.clientY <= anchor.bottom;
-        inModelCircle = !insideModel && distance <= radius;
+        centerY = anchor.top + anchor.height / 2;
+        modelRadius = Math.max(anchor.width, anchor.height) * 0.82;
+        inModelCircle =
+          Math.hypot(e.clientX - centerX, e.clientY - centerY) <= modelRadius;
       }
 
-      const active = insideSection && (onRightSide || inModelCircle);
+      // Treat the model and its surrounding hover halo as one circular control.
+      // This keeps the interaction from spilling across the whole right half
+      // of the hero and gives it the same two-axis feel as the footer orb.
+      const active = insideSection && inModelCircle;
       modelPointer.current.active = active;
       if (!active) {
         modelPointer.current.x = 0;
+        modelPointer.current.y = 0;
         return;
       }
 
-      // Only the horizontal cursor distance drives the model. Vertical cursor
-      // movement is intentionally ignored.
-      const responseRange = Math.max(window.innerWidth * 0.22, anchor?.width ?? 0);
-      modelPointer.current.x = Math.max(-1, Math.min(1, (e.clientX - centerX) / responseRange));
+      modelPointer.current.x = Math.max(-1, Math.min(1, (e.clientX - centerX) / modelRadius));
+      // CSS screen Y maps directly to the model pitch: above the model makes
+      // it look up toward the cursor instead of pitching away from it.
+      modelPointer.current.y = Math.max(-1, Math.min(1, (e.clientY - centerY) / modelRadius));
     };
     const reset = () => {
       backgroundPointer.current.x = 0;
       backgroundPointer.current.y = 0;
       modelPointer.current.x = 0;
+      modelPointer.current.y = 0;
       modelPointer.current.active = false;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -192,15 +199,17 @@ export default function HeroScene({
 
   return (
     <div ref={containerRef} className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-      {sceneStarted && webglAvailable && (
+      {sceneStarted && webglAvailable && visible && !reduce && (
         <Canvas
           camera={{ position: [0, 0, 5], fov: 35 }}
-          dpr={[0.75, 1.25]}
+          // A 1.5x ceiling keeps the hero sharp without allocating a
+          // multi-megapixel framebuffer on retina displays.
+          dpr={[1, 1.5]}
           gl={{
             antialias: false,
             alpha: true,
             failIfMajorPerformanceCaveat: false,
-            powerPreference: "default",
+            powerPreference: "high-performance",
           }}
           frameloop={reduce || !visible ? "demand" : "always"}
           onCreated={({ gl }) => {
@@ -230,7 +239,7 @@ export default function HeroScene({
               <Backdrop lens={lens} pointer={backgroundPointer} />
               <EyeModel lens={lens} pointer={modelPointer} anchorRef={anchorRef} onReady={onReady} />
               {!isProduct && (
-                <Environment resolution={128}>
+                <Environment resolution={64}>
                   <Lightformer intensity={1.8 * externalLightScale} position={[0, 3, 3]} scale={[6, 6, 1]} color="#ffffff" />
                   <Lightformer intensity={1.2 * externalLightScale} position={[-4, 1, 3]} scale={[4, 4, 1]} color="#ffffff" />
                   <Lightformer intensity={1.1 * externalLightScale} position={[4, -1, 3]} scale={[4, 4, 1]} color={lens.accent} />

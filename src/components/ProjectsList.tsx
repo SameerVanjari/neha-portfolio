@@ -6,7 +6,7 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { EASE_OUT, useMotionPref } from "@/components/motion/reveal";
 import Nav from "@/components/Nav";
 import { THEMES, type ThemeId } from "@/data/themes";
-import { CASE_STUDIES } from "@/data/case-studies";
+import { CASE_STUDIES, studyLenses } from "@/data/case-studies";
 import Link from "next/link";
 import { WordStagger } from "@/components/ui/word-stagger";
 import CaseStudyCardMedia from "@/components/CaseStudyCardMedia";
@@ -46,7 +46,7 @@ export default function ProjectsList({ lens }: { lens: string | null }) {
   };
 
   const visibleProjects = useMemo(
-    () => (sort === "all" ? projects : projects.filter((project) => project.lens === sort)),
+    () => (sort === "all" ? projects : projects.filter((project) => studyLenses(project).includes(sort))),
     [projects, sort]
   );
 

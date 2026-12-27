@@ -17,6 +17,7 @@ import {
   TOPICS,
 } from "@/data/inspirit-biology";
 import { EASE_OUT, Reveal, useStagger, useMotionPref } from "@/components/motion/reveal";
+import { CaseVideo } from "@/components/case/CaseVideo";
 import { useLoadStage } from "@/components/LoadStage";
 import { caseStudyThumb } from "@/data/case-studies";
 import { ProjectRuler } from "@/components/ProjectRuler";
@@ -145,16 +146,11 @@ function FigSlot({
       style={{ background: dark ? DARK_SLOT : LIGHT_SLOT, borderRadius: dark ? 16 : 14 }}
     >
       {videoSrc ? (
-        <video
+        <CaseVideo
           src={videoSrc}
           poster={poster}
-          controls
-          playsInline
-          preload="metadata"
-          className="h-full w-full object-cover"
-        >
-          Your browser does not support the video tag.
-        </video>
+          className="h-full w-full"
+        />
       ) : src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={file} loading="lazy" draggable={false} className="h-full w-full object-cover" />
@@ -734,7 +730,7 @@ function Footer() {
           </a>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-[26px] text-[14px] leading-[1.5] text-[#f2f0fa]" style={BODY}>
-          <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" className="case-link">
+          <a href="https://www.linkedin.com/in/neha-mayacharya-4b293789/" target="_blank" rel="noreferrer" className="case-link">
             LinkedIn
           </a>
           <a href="https://www.behance.net" target="_blank" rel="noreferrer" className="case-link">

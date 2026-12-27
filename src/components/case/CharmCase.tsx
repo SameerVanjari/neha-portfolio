@@ -18,6 +18,7 @@ import {
   SYSTEM,
 } from "@/data/charm";
 import { FOOTER_LINKS } from "@/data/landing";
+import { CaseVideo } from "@/components/case/CaseVideo";
 import { EASE_OUT, LineByLine, Reveal, useMotionPref, useStagger } from "@/components/motion/reveal";
 import { useLoadStage } from "@/components/LoadStage";
 import { caseStudyThumb } from "@/data/case-studies";
@@ -239,18 +240,27 @@ function Media({ src, poster, alt, note, video, controls, className = "" }: Medi
     );
   }
   if (video) {
+    if (controls) {
+      return (
+        <CaseVideo
+          src={src}
+          poster={poster}
+          label={alt ?? note}
+          className={className}
+        />
+      );
+    }
     return (
       <video
         ref={ref}
         src={src}
         poster={poster}
         aria-label={alt ?? note ?? ""}
-        muted={!controls}
-        loop={!controls}
-        autoPlay={!controls && !reduce}
+        muted
+        loop
+        autoPlay={!reduce}
         playsInline
-        controls={controls}
-        preload={controls ? "none" : "metadata"}
+        preload="metadata"
         style={{ background: PANEL }}
         className={`block h-full w-full object-cover ${className}`}
       />
@@ -317,6 +327,24 @@ function Hero() {
   const [mouse, blax, holy] = HERO.polaroids;
   return (
     <section className="relative overflow-hidden" style={{ background: DARK }}>
+      <video
+        className="absolute inset-0 h-full w-full object-cover"
+        src="/videos/charm-city-kings/sizzle-reel.mp4"
+        muted
+        loop
+        playsInline
+        autoPlay={!reduce}
+        preload="metadata"
+        aria-hidden
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(23,16,26,0.94) 0%, rgba(23,16,26,0.72) 42%, rgba(23,16,26,0.28) 100%)",
+        }}
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute right-[-40px] top-[20px] size-[620px] rounded-full opacity-70"

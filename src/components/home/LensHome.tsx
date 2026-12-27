@@ -18,8 +18,8 @@ import Footer from "@/components/home/Footer";
  * also be driven by its own chips). The About portrait follows the lens.
  * Statement copy and Footer stay fixed.
  * The default lens is Product (the first option in the journey); nothing
- * auto-rotates. The periodic-table toolkit moves to the About page (design
- * note); the homepage keeps a one-line summary inside the About rows.
+ * auto-rotates. The toolkit stays represented in the About rows rather than
+ * taking a separate full-width section on the homepage.
  */
 export default function LensHome() {
   const [lensId, setLensId] = useState<HomeLensId>("product");

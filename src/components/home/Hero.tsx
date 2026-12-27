@@ -11,7 +11,7 @@ import { useMotionPref } from "@/components/motion/reveal";
 
 // Keep React Three Fiber, Drei and Three.js out of the first homepage chunk.
 // The copy/layout can paint and become interactive before this enhancement is
-// downloaded; HeroScene also idle-loads the actual GLB after the hero is near
+// downloaded; HeroScene also idle-loads the active GLB after the hero is near
 // the viewport.
 const HeroScene = dynamic(() => import("@/components/home/HeroScene"), {
   ssr: false,
@@ -47,17 +47,30 @@ export default function Hero({
   const { stage } = useLoadStage();
   const shown = stage !== "loading";
   const eyeRef = useRef<HTMLDivElement>(null);
-  const [, setSceneReady] = useState(false);
   const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
   const [headlineEntryComplete, setHeadlineEntryComplete] = useState(false);
   const introTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const onSelectRef = useRef(onSelect);
   const userInteractedRef = useRef(false);
+  const autoReelEnabledRef = useRef(true);
   const reduce = useMotionPref();
 
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
+
+  useEffect(() => {
+    const nav = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+      deviceMemory?: number;
+    };
+    const constrained =
+      nav.connection?.saveData === true ||
+      /(^|-)2g$/.test(nav.connection?.effectiveType ?? "") ||
+      (nav.deviceMemory !== undefined && nav.deviceMemory <= 4) ||
+      (nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 4);
+    autoReelEnabledRef.current = !constrained;
+  }, []);
 
   const handleSelect = (id: HomeLensId) => {
     userInteractedRef.current = true;
@@ -72,7 +85,15 @@ export default function Hero({
   };
 
   useEffect(() => {
-    if (!shown || !headlineEntryComplete || reduce || userInteractedRef.current) return;
+    if (
+      !shown ||
+      !headlineEntryComplete ||
+      reduce ||
+      !autoReelEnabledRef.current ||
+      userInteractedRef.current
+    ) {
+      return;
+    }
 
     const timeline = gsap.timeline({ paused: true });
     introTimelineRef.current = timeline;
@@ -107,7 +128,6 @@ export default function Hero({
       <HeroScene
         lens={lens}
         anchorRef={eyeRef}
-        onReady={setSceneReady}
         onWebGLAvailable={setWebglAvailable}
       />
       <div className="relative z-10 flex w-full min-w-0 flex-1 flex-col items-start gap-[20px]">
@@ -297,7 +317,7 @@ export default function Hero({
       >
         {/* Small static fallback while the new GLB is loading, or when WebGL
             is unavailable. It never occupies a second flex item. */}
-        {webglAvailable !== true && (
+        {(webglAvailable !== true || reduce) && (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={lens.nodeEye}
