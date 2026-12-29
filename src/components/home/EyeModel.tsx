@@ -122,13 +122,14 @@ function cloneLensMaterial(
 
   if (isProduct) {
     // The packed PBR map's roughness variation creates pinpoint highlights
-    // across the wood at hero scale. Keep the wood grain and normal detail,
-    // but give the sculpture one consistent matte surface response.
+    // across the wood at hero scale. Keep the authored wood grain from the
+    // albedo map, but remove the normal-map response so hover rotation cannot
+    // introduce moving shading noise across the sculpture.
     pbr.metalnessMap = null;
     pbr.roughnessMap = null;
+    pbr.normalMap = null;
     pbr.metalness = 0;
     pbr.roughness = 0.84;
-    pbr.normalScale.setScalar(0.5);
     pbr.needsUpdate = true;
   }
   attachDissolve(cloned, accent);
