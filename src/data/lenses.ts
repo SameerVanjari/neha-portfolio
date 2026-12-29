@@ -105,7 +105,8 @@ export const LENSES: Record<HomeLensId, HomeLens> = {
     headlineLead: "Designing for ",
     headlineAccent: "clarity, flow, and ease.",
     subline: "Dashboards, user journeys, and usability research.",
-    model: "/models/ux-v2.glb",
+    // Meshopt/WebP export of UX 2, simplified for the hero's two-unit footprint.
+    model: "/models/ux-wireframe-v1.glb?version=hero-1",
     portrait: "/ux-design.jpeg",
     portraitAlt: "Neha Mayacharya designing on a tablet",
     nodeEye: "/figma/timeline/ux-lg.png",
