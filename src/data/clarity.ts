@@ -507,7 +507,7 @@ export const NEIGHBORS = [
     highlight: "An AI check-in companion that knows its limits",
     href: "/projects/pausa",
     thumbDark: true,
-    thumb: "/case/pausa/hero-fan.png",
+    thumb: "/case/pausa/thumbnail.webp",
   },
   {
     direction: "Next · WebAR · Nonprofit",

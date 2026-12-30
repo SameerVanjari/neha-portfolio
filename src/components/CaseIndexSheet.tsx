@@ -71,6 +71,7 @@ export default function CaseIndexSheet({
   const reduce = useMotionPref();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [atTop, setAtTop] = useState(true);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -120,6 +121,13 @@ export default function CaseIndexSheet({
       document.body.style.overflow = prev;
     };
   }, [open]);
+
+  useEffect(() => {
+    const updatePosition = () => setAtTop(window.scrollY < 24);
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, { passive: true });
+    return () => window.removeEventListener("scroll", updatePosition);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -189,9 +197,9 @@ export default function CaseIndexSheet({
         animate={{ opacity: 1, transform: "translateY(0px)" }}
         transition={{ duration: 0.4, delay: 0.2, ease: EASE_OUT }}
         whileTap={{ scale: 0.94 }}
-        className={`group fixed right-4 z-40 inline-flex h-[54px] w-[54px] items-center justify-center rounded-full border bg-[#FBF9F5] text-[#17161B] shadow-[0_10px_30px_rgba(20,20,30,0.18)] transition-colors hover:bg-white motion-safe:active:scale-95 ${buttonClassName}`}
+        className={`group fixed right-4 z-40 inline-flex h-[54px] w-[54px] items-center justify-center rounded-full border bg-[#FBF9F5] text-[#17161B] shadow-[0_10px_30px_rgba(20,20,30,0.18)] transition-[background-color,transform,top] hover:bg-white motion-safe:active:scale-95 ${atTop ? "top-4 bottom-auto" : ""} ${buttonClassName}`}
         style={{
-          bottom: "calc(1.25rem + env(safe-area-inset-bottom))",
+          bottom: atTop ? undefined : "calc(1.25rem + env(safe-area-inset-bottom))",
           borderColor: "rgba(22,22,30,0.12)",
         }}
       >
