@@ -171,7 +171,7 @@ function Hero() {
   const { group, item } = heroMotion(!!reduce);
 
   return (
-    <section className="relative h-[560px] overflow-hidden bg-[#232325] md:h-[640px] lg:h-[731px]">
+    <section className="relative h-auto min-h-[560px] overflow-hidden bg-[#232325] md:h-[640px] md:min-h-0 lg:h-[731px]">
       {/* The hero backdrop frame: sky glow + two in-engine shots, positioned
           inside a centred 1440 frame so they land exactly where the design
           puts them on any screen. Slots show from 1440 up, where they clear

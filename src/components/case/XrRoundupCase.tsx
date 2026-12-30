@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { CaseVideo } from "@/components/case/CaseVideo";
 
@@ -181,13 +184,14 @@ function Eyebrow({ children, light = false }: { children: string; light?: boolea
 }
 
 function XrNav() {
+  const [open, setOpen] = useState(false);
   return (
     <header className="relative z-20 border-b border-[#e7ddd4] bg-[#f6f1ec]">
-      <div className={`${CONTENT} ${GUTTER} flex h-[68px] items-center justify-between`}>
-        <Link href="/" className="text-[16px] font-semibold leading-[1.5] text-[#1e1419]" style={BODY}>
+      <div className={`${CONTENT} ${GUTTER} relative flex min-h-[68px] items-center justify-between gap-4 py-3`}>
+        <Link href="/" className="shrink-0 whitespace-nowrap text-[16px] font-semibold leading-[1.5] text-[#1e1419]" style={BODY}>
           Neha Mayacharya
         </Link>
-        <nav aria-label="Primary" className="flex items-center gap-[30px] text-[14px] text-[#1e1419]" style={BODY}>
+        <nav aria-label="Primary" className="hidden items-center gap-[30px] text-[14px] text-[#1e1419] md:flex" style={BODY}>
           <Link href="/projects" className="border-b-[1.5px] border-[#1e1419] pb-[3px]">
             Work
           </Link>
@@ -199,6 +203,29 @@ function XrNav() {
             Contact
           </a>
         </nav>
+        <button
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-1 rounded-full border border-[#1e1419]/30 text-[#1e1419] md:hidden"
+        >
+          <span className="h-px w-4 bg-current" />
+          <span className="h-px w-4 bg-current" />
+          <span className="h-px w-4 bg-current" />
+        </button>
+        {open ? (
+          <nav
+            aria-label="Mobile primary"
+            className="absolute inset-x-6 top-[calc(100%-4px)] flex flex-col gap-1 rounded-2xl border border-[#d8cdc2] bg-[#f6f1ec] p-3 text-[14px] text-[#1e1419] shadow-[0_18px_40px_rgba(30,20,25,0.16)] md:hidden"
+            style={BODY}
+          >
+            <Link href="/projects" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3">Work</Link>
+            <Link href="/about" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3">About</Link>
+            <a href="/resume.pdf" target="_blank" rel="noreferrer" className="rounded-xl px-3 py-3">Résumé (PDF)</a>
+            <a href="#contact" onClick={() => setOpen(false)} className="rounded-xl bg-[#1e1419] px-3 py-3 text-white">Contact</a>
+          </nav>
+        ) : null}
       </div>
     </header>
   );

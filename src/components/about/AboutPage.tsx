@@ -824,9 +824,9 @@ function Toolkit() {
           <span>{activeTool}</span>
           <strong>{activeMeta ? `${activeMeta.title} · ${activeMeta.filter.toUpperCase()}` : "Toolkit"}</strong>
         </div>
-        <div>
-          <span>Used in</span>
-          {usedIn.length ? (
+        {usedIn.length ? (
+          <div>
+            <span>Used in</span>
             <strong>
               {usedIn.map((project) => (
                 <Link key={project.href} href={project.href}>
@@ -834,8 +834,8 @@ function Toolkit() {
                 </Link>
               ))}
             </strong>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
     </section>
   );

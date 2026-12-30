@@ -55,7 +55,7 @@ function FooterAiScene({
   });
 
   return (
-    <group ref={groupRef} scale={1.4}>
+    <group ref={groupRef} scale={1.2}>
       <primitive object={model} />
     </group>
   );
@@ -94,8 +94,8 @@ export default function FooterAiOrb() {
     const element = anchorRef.current;
     if (!element) return;
     const rect = element.getBoundingClientRect();
-    pointer.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.current.y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
+    pointer.current.x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    pointer.current.y = Math.max(-1, Math.min(1, -(((event.clientY - rect.top) / rect.height) * 2 - 1)));
   };
 
   const resetPointer = () => {
