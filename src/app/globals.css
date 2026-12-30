@@ -2240,6 +2240,7 @@ button:focus-visible {
   .home-client-loop { -webkit-mask-image: none; mask-image: none; }
 }
 .footer-ai-model { position: absolute; top: 3px; right: 102px; display: none; width: 260px; height: 260px; cursor: pointer; pointer-events: auto; transform: scale(1); transform-origin: center; transition: transform 240ms var(--ease-out); }
+.footer-ai-model::before { content: ""; position: absolute; inset: -32px; pointer-events: auto; }
 .footer-ai-model canvas, .footer-ai-model img { position: absolute; inset: 30px; display: block; width: calc(100% - 60px); height: calc(100% - 60px); object-fit: contain; }
 @media (hover: hover) and (pointer: fine) {
   .footer-ai-model:hover { transform: scale(1.06); }
